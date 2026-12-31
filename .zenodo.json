@@ -1,0 +1,28 @@
+{
+  "title": "Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-31",
+  "version": "1.0.0",
+  "license": "CC-BY-4.0",
+  "creators": [
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    },
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    }
+  ],
+  "description": "Equivalence of one-way weighted multi-counter automata with a supplied reversal bound is decidable over every effective field of specified characteristic, provided each word has finitely many successful paths before cancellation. For binary rational weights and fixed numbers of counters and reversals, inequivalence has a singly exponential witness and equivalence lies in deterministic polynomial space, alongside explicit elementary bounds in positive characteristic and a weight-independent bound in characteristic zero. Separate finite-rank arguments yield singly exponential witness bounds over arbitrary fields for visibly pushdown automata on a common alphabet and for weighted linear grammars and unmarked one-turn pushdown automata. Includes self-contained LaTeX source, compiled PDF, and a standalone Python verification script.",
+  "keywords": [
+    "weighted automata",
+    "reversal-bounded counter automata",
+    "equivalence problem",
+    "PSPACE",
+    "visibly pushdown automata",
+    "weighted linear grammars",
+    "one-turn pushdown automata"
+  ]
+}
