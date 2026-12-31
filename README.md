@@ -1,7 +1,7 @@
 # Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata
 
 Qian Peng and Peiwei Wu  
-Version 1.0.0 · December 31, 2026
+Version 1.0.1 · December 31, 2026
 
 ## Manuscript
 
@@ -44,6 +44,16 @@ needs no input files or network connection. Keep Python assertions enabled.
 
 These are exact calculations on finite examples. The proofs of the general
 bounds and decision procedures are in the manuscript.
+
+## Formalization in Lean 4
+
+The companion archive `field-weighted-multicounter-equivalence-lean4-v101.tar.gz` formalizes Lemmas 2, 3, 4, 5, 6, 14, 15, 19, 20, and 21, Theorem 16, and the positive-characteristic witness-length bound of Proposition 7 given explicit series and coefficient inputs. Theorem 1 and the remaining results remain proved in the manuscript.
+
+Because the archive uses a flat layout containing its own `README.md` and `SCOPE.md`, unpack it into a dedicated subdirectory to avoid overwriting files in this repository:
+
+```sh
+mkdir -p lean4 && tar -xzf field-weighted-multicounter-equivalence-lean4-v101.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS && python3 -W error -IB audit.py)
+```
 
 ## Citation and license
 
