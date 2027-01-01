@@ -4,10 +4,9 @@
 \usepackage[margin=1.1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
 \usepackage{microtype}
-\usepackage{xcolor}
 \usepackage{hyperref}
 \hypersetup{
-  colorlinks=true, linkcolor=black!70!blue, citecolor=black!70!blue, urlcolor=black!70!blue,
+  hidelinks,
   pdftitle={Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata},
   pdfauthor={Qian Peng and Peiwei Wu}
 }
@@ -15,6 +14,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
 \DeclareMathOperator{\CT}{CT}
 \DeclareMathOperator{\Res}{Res}
 \DeclareMathOperator{\ord}{ord}
@@ -35,222 +35,395 @@
 
 \title{Equivalence of Field-Weighted\\
 Reversal-Bounded Multi-Counter Automata}
-\author{Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}.} \and Peiwei Wu}
+\author{Qian Peng\thanks{Corresponding author. Email: \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.} \and Peiwei Wu}
 \date{December 31, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Equivalence of one-way weighted multi-counter automata with a supplied
-reversal bound is decidable over every effective field of specified
-characteristic. The machines may test counters for zero and take silent
-transitions, provided that each word has only finitely many successful
-paths before cancellation. For binary rational weights and fixed numbers
-of counters and reversals, inequivalence has a witness of singly exponential
-length and equivalence is in deterministic polynomial space. We give
-explicit elementary bounds in positive characteristic and a bound
-independent of the weights in characteristic zero. The proof records
-successive counter heights by integer balances. A substitution by generic
-matrices preserves a discrepancy at its original length, even when summing
-over all words of that length would erase it. We then bound the order of a
-constant term of a rational function. Two separate arguments give singly
-exponential bounds over arbitrary fields for visibly pushdown automata
-with a common input partition and for weighted linear grammars. The latter
-bound also applies to one-turn pushdown automata whose turns need neither
-be marked nor occur at the same input position.
+For a fixed number of counters and a fixed reversal bound, equivalence
+of one-way multi-counter automata with binary rational or explicit
+finite-field weights is in \(\mathsf{PSPACE}\). Finite-field equivalence
+is in \(\mathsf{coRP}\) when the characteristic is fixed or given in
+unary. The same holds for language equivalence and inclusion under
+any fixed ambiguity bound. In each case a shortest counterexample has
+at most singly exponential length. We allow zero tests and silent
+moves, assuming finitely many successful paths per word before
+cancellation.
+
+Summing by length can hide discrepancies between anagrams.
+We encode counter histories by integer balances and show that distinct
+equal-length factors of a lexicographically first witness yield
+linearly independent matrix products. Together with a matrix identity,
+this gives polynomial-size generic matrices that detect discrepancies
+at every length. In positive characteristic, digit sections test all
+lengths simultaneously after a matrix substitution.
+
+With any supplied reversal bound, equivalence is decidable over
+every effective field of specified characteristic, with elementary
+witness bounds independent of the weights. Adapting Howell and Rosier's
+construction gives \(\mathsf{PSPACE}\)-hardness for deterministic
+real-time unary two-counter machines with binary reversal budgets.
+We also give exponential witness bounds over arbitrary fields for
+stacks with a common visible alphabet, linear grammars and unmarked
+one-turn stacks.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Suppose two machines disagree only on \(ab\) and \(ba\), by \(1\) and
-\(-1\), respectively. The sum of the discrepancies is zero at every
-length. Even giving each letter a commuting variable leaves the two
-words indistinguishable. Now give \(a\) the matrix unit \(E_{12}\) and
-\(b\) the matrix unit \(E_{21}\). At length two the difference becomes
-\(E_{11}-E_{22}\), which is nonzero over every field. How large must the
-matrices be to detect a discrepancy when the machines have counters?
-
-A second example illustrates what the matrices have to remember. One
-counter, initially zero, makes the six updates
+Suppose the weights assigned by two machines differ by \(1\) on
+\(ab\), by \(-1\) on \(ba\), and nowhere else. Summing over all words
+of each length gives the same answer for both machines. Even if we
+mark each letter by a separate commuting variable, the two words
+contribute to the same monomial and the differences cancel. Assigning
+the matrix units \(E_{12}\) to \(a\) and \(E_{21}\) to \(b\) separates
+the two contributions over every field, since
 \[
-             +1,\ +1,\ -1 \qquad\big|\qquad +1,\ -1,\ -1 .
+       E_{12}E_{21}-E_{21}E_{12}=E_{11}-E_{22}\ne 0 .
 \]
-The bar marks the start of a second increasing phase. The counter carries
-one unit across the bar. Recording the two net changes separately gives
-\((1,-1)\). A transfer of \((-1,1)\) at the bar balances both coordinates.
-The difficulty is to record such transfers exactly once per path while
-checking all intermediate zero tests. Once this is done, the matrices
-can keep track of the balances in commuting variables.
+In this example matrices of size two suffice. Can we choose a
+matrix size from the machines alone that detects a discrepancy at
+\emph{every} length at which one occurs?
 
-\subsection{Machines and series}
+For reversal-bounded counters we can. The size is polynomial when
+the number of counters and the reversal bound are fixed.
 
-Fix a finite alphabet \(\Sigma\) and a field \(\F\). A machine has finite
-control and \(c\) nonnegative integer counters, initially zero. An edge
-tests any subset of the counters for zero or positivity, reads one letter
-or \(\eps\), and adds a vector in \(\{-1,0,1\}^c\). Tests refer to the
-old values. An update that would make a counter negative is disabled.
-The input head moves only to the right when it reads a letter. Parallel
-edges are distinct choices. Initial weights depend on the state and
-final weights may also depend on the zero pattern.
+The same cancellation can hide a failure of language inclusion.
+Consider two unambiguous acceptors for which the only words in the
+first language but outside the second are \(ab\) and \(ba\).
+Counting these words in the field of two elements gives zero.
+By retaining the order of the letters we can use this very field
+to decide inclusion in randomized polynomial time. For any fixed
+bound on the number of accepting paths per word, we can use a
+fixed prime larger than the bound.
 
-Delete choices of weight zero. A successful path consumes the whole
-word and uses an initial and a final choice. Its weight is the product
-of these weights and all its edge weights. We assume \emph{finite success},
-meaning that each word has finitely many successful finite paths before
-cancellation. This holds automatically in real time and for unambiguous
-acceptors. We assign to \(w\) the sum of the weights of those paths.
-Thus equivalence means equality of functions \(\Sigma^*\to\F\), called
-word series. No infinite sum of field elements is required.
+\subsection{Machines and equivalence}
+
+A one-way machine over a finite alphabet \(\Sigma\) and a field \(\F\)
+has finite control and \(c\) nonnegative integer counters, initially
+zero. Each edge carries a weight in \(\F\), tests any subset of the
+counters for zero or positivity, reads one letter or \(\eps\), and adds
+a vector in \(\{-1,0,1\}^c\). The tests use the values before the update,
+and an update that would make any counter negative is disabled.
+Reading a letter moves the input head one position to the right.
+Parallel edges are distinct choices. Initial weights depend on the
+state, while final weights may also depend on the zero pattern.
+
+We discard choices of weight zero. A successful path consumes the
+whole word and uses an initial and a final choice. Its weight is
+the product of the initial, edge and final weights. We assume
+\emph{finite success}, meaning that each word has finitely many
+successful finite paths before cancellation. This holds automatically
+in real time and for unambiguous acceptors. The weight of a word
+\(w\) is then the finite sum of the weights of its successful paths.
+Two machines are equivalent if they define the same function
+\(\Sigma^*\to\F\), which we call a word series.
 
 A reversal of one counter is a sign change in its sequence of nonzero
 updates. We are given \(k\geq 0\) such that every successful path makes
 at most \(k\) reversals in each counter. Alternatively one may enforce
-this bound as part of acceptance. Counters and paths need not reverse
-together. When comparing two machines, pad by idle counters, take their
-disjoint union and negate the initial weights on the second side. Write
-\(f\) for the resulting discrepancy. Take the larger of two promised
-bounds, retaining any separately enforced restrictions. A
-\emph{witness} is a word \(w\) with \(f(w)\ne 0\).
+this bound as part of acceptance. The reversals need not occur at
+the same times on different counters or on different paths.
+
+To compare two machines we pad them with idle counters as needed,
+take their disjoint union and negate the initial weights of the
+second machine. The resulting series \(f\) is their \emph{discrepancy}.
+We use the larger of the two promised bounds and retain any separately
+enforced restrictions. A \emph{witness} is a word \(w\) with \(f(w)\ne 0\).
 
 \begin{theorem}[Counter equivalence]\label{thm:counters}
-For every finite \(c\) and supplied \(k\), inequivalent machines have a
-witness of explicitly bounded elementary length. The bound in
-characteristic \(p>0\) takes \(p\) in binary. In characteristic zero a
-bound independent of the values of the weights suffices. Equivalence is
-decidable over every effective field of specified characteristic.
+With a supplied reversal bound \(k\) and finite success, equivalence
+is decidable over every effective field of specified characteristic.
+For any number \(c\) of counters there is an explicit elementary
+witness bound independent of the weights, with the characteristic
+included in the parameters.
 
-For binary rational weights and fixed \(c,k\), a witness, if one exists,
-has length at most \(2^{\operatorname{poly}(N)}\), where \(N\) is the
-unit-update input size. Equivalence belongs to \(\mathsf{PSPACE}\)
-under these hypotheses. The same length and space bounds hold for
-language equivalence of unambiguous machines.
+For fixed \(c,k\), the following hold in the unit-update model of
+input bit length \(N\).
+\begin{enumerate}
+\item Over binary rationals and explicitly given finite fields,
+equivalence is in \(\mathsf{PSPACE}\). The same holds for explicit
+finite extensions of \(\Q\). A witness, if one exists, has length
+at most \(2^{\operatorname{poly}(N)}\).
+\item In characteristic \(p>0\) the length bound holds over any
+field, with \(\log p\) counted in \(N\). Over explicit finite fields
+equivalence is in \(\mathsf{coRP}\) for fixed or unary \(p\).
+\item For each fixed bound on the number of accepting paths per
+word, language equivalence and inclusion are in \(\mathsf{coRP}\),
+with singly exponential witnesses to failure.
+\end{enumerate}
+If \(k\) is instead part of the input in binary, equivalence is
+\(\mathsf{PSPACE}\)-hard over every field even for deterministic
+real-time unary machines with two counters and unit weights.
 \end{theorem}
 
-Here an effective field provides arithmetic and equality on represented
-elements. A fixed integral update can be split into private unit steps,
-moving each coordinate monotonically, with one input action, one test
-of the old values and one application of the edge weight. The size
-convention in the theorem counts the expanded description.
-Section~\ref{sec:implicit} explains why the distinction between a
-supplied bound and an unspecified bound on successful paths matters.
+An effective field provides algorithms for arithmetic and equality
+on represented elements. The bit bounds require more information.
+For a finite extension we are given a basis and a multiplication
+table over the prime field, as detailed in Section~\ref{sec:decision}.
+All algorithms assume the stated promises. An integral update can
+be split into private unit steps that move each coordinate
+monotonically. The entire sequence uses one input action, one test
+of the old values and one application of the edge weight. The
+input size counts this expansion.
+
+The hardness reduction allows the reversal bound to grow with the
+input and gives no hardness result for fixed \(c,k\).
+Corollary~\ref{cor:parameters} extends the
+bit bounds to explicit finite extensions of rational function fields,
+with the parameters given as part of the input.
+
+\subsection{Detecting words before counting lengths}
+
+For each letter \(a\) let \(G_a\) be a matrix of independent
+indeterminates and write \(G_w\) for the ordered product along \(w\).
+The main step in Theorem~\ref{thm:counters} is to find a single
+matrix size \(D\) for which, simultaneously for all \(n\ge 0\),
+\[
+  \sum_{|w|=n} f(w)G_w=0
+  \quad\Longleftrightarrow\quad
+  f(w)=0\ \text{for every }w\in\Sigma^n .
+\]
+
+A zero test depends on the order of the preceding counter updates.
+The reversal bound lets us check all such tests using commuting
+variables. In Section~\ref{sec:balances} we assign a common integer
+balance to each increasing phase and the decreasing phase that
+follows it. When the counter begins to increase again, we transfer
+the remaining height to the next balance. Requiring every balance
+to vanish at the end forces these transfers uniquely and validates
+the intermediate zero tests. Finite success bounds the number of
+silent moves linearly in the word length. We can thus recover
+\(f(w)\) from a product of \(P\times P\) matrices in commuting
+variables by a linear functional depending only on \(|w|\).
+
+In characteristic zero the same matrix size suffices to record the
+order of the letters. A rational basis of the coefficient rows of
+the generic products has a nonsingular Gram matrix. In positive
+characteristic its determinant can vanish.
+
+To obtain a test over any field, we study the lexicographically
+first witness at a given length (Section~\ref{sec:detectors}).
+A linear dependence among the products for its distinct equal-length
+factors would express its discrepancy in terms of discrepancies of
+earlier words, all zero. Once we clear denominators, counting the
+available monomials bounds the number of distinct factors of a
+chosen length. A matrix identity also limits how many disjoint
+factors of that length can occur in strictly decreasing order.
+Together these bounds let us write the witness as short strings
+interspersed with powers of short words. A cycle records a period
+once, however often it repeats.
+
+We next sum the matrix tests over all lengths. Each entry of the
+resulting series is a constant term of a rational function
+(Section~\ref{sec:rational-function}). In positive characteristic we
+can read the index one digit at a time while keeping the numerator
+in a fixed finite-dimensional space (Section~\ref{sec:positive}).
+For small primes we can compute the span of the resulting
+numerators in polynomial time after a random matrix substitution
+(Section~\ref{sec:random}). If the input is restricted to a product
+of a fixed number of starred words, we can mark the exponents
+directly and obtain a deterministic test for the same range of
+primes (Corollary~\ref{cor:bounded}).
+
+Over \(\Q\), a differential equation forces the first nonzero index
+to be a root of an integer polynomial. A bound on its coefficients
+gives the length estimate used in the polynomial-space algorithm
+(Sections~\ref{sec:rational} and~\ref{sec:space}). To obtain a bound
+independent of the weights in characteristic zero, we let the weights
+vary. Section~\ref{sec:uniform} shows why the indicial roots stay
+constant and how to proceed when the indicial polynomial vanishes
+upon specialization. Table~\ref{tab:lengths} collects the witness
+bounds, including those for the two stack models.
 
 \begin{table}[tb]
 \centering
 \small
-\caption{Lengths of distinguishing words for a disjoint sum. The last two
-rows use separate state and grammar parameters.}\label{tab:lengths}
+\caption{Upper bounds on shortest witnesses. Here \(s\) counts
+normalized states, \(d_*\)
+counts pairs in the same top group, and \(r\) counts normalized
+grammar variables. The \(F_j\) are Fibonacci numbers.}\label{tab:lengths}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Model and weights & Witness length & Reference\\
+Model & Witness length & Reference\\
 \midrule
-Counters over \(\Q\) & \(\le 1+L!\,V^L\) & \eqref{eq:rational}\\
-Counters in characteristic zero & \(\le 1+W!\,(3\cdot 2^E)^W\) & \eqref{eq:uniform}\\
-Counters in characteristic \(p>0\) & \(<p^b\) & \eqref{eq:positive}\\
-Common visibly pushdown alphabet & \(\le (2s^2+1)\,3\cdot 2^{s^2}\) & Theorem~\ref{thm:visible}\\
-Linear grammar or one-turn stack & \(<m(r+1)\,8^r r!\) & Theorem~\ref{thm:linear}\\
+Counters over \(\Q\) & \(\le L!\,V^L\) & \eqref{eq:rational}\\
+Counters in characteristic zero & \(\le W!\,(3\cdot 2^E)^W\) & \eqref{eq:uniform}\\
+Counters in characteristic \(p>0\) & \(<p^{b-1}\) & \eqref{eq:positive}\\
+\midrule
+Common visible alphabet & \(\le (s-1)2^{d_*-1}\) & Theorem~\ref{thm:visible}\\
+Linear grammar or one-turn stack & \(\le r F_{2r+1}\) & Theorem~\ref{thm:linear}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Relation to earlier work}
 
-Bostan, Carayol, Koechlin and Nicaud~\cite[Proposition~13, Theorem~23 and Corollary~24]{bckn}
+Unit weights on unambiguous machines give characteristic functions.
+Bostan, Carayol, Koechlin and
+Nicaud~\cite[Proposition~13, Theorem~23 and Corollary~24]{bckn}
 identify the languages of unambiguous reversal-bounded counter machines
-with those of weakly unambiguous Parikh automata and bound a non-inclusion
-witness by \(2^{2^{O(d^2\log(dM))}}\), which is already singly exponential
-in a polynomial of the machine size at fixed dimension \(d\).
-In particular, language comparison in the unambiguous setting already has a
-decision procedure based on holonomic generating series for language counts.
-Baumann et al.~\cite[MR3]{bgkmpz} also give a logspace language-preserving
-translation from reversal-bounded counters to integer vector addition systems.
-Our input head is one-way, and our question concerns the exact signed or
-modular sum of successful path weights separately for every word over an
-arbitrary effective field. A word may have many successful paths on either
-side whose weights cancel even within one machine; Section~\ref{sec:balances}
-preserves path multiplicity and weights by giving each successful run a unique
-lifted balance trajectory. Unit weights on unambiguous machines recover
-characteristic functions, whereas with ambiguity, equality of supports is a
-different problem.
+with those of weakly unambiguous Parikh automata. They use holonomic
+series for language counts to decide inclusion. For the Parikh
+automata their non-inclusion bound is \(2^{2^{O(d^2\log(dM))}}\),
+where \(d\) is the sum of the dimensions and \(M\) is the product
+of the two structural sizes and the two maximum coordinate values,
+including the semilinear presentations. At fixed positive \(d\)
+and positive coordinate bounds this is singly exponential in a
+polynomial in \(M\). They express their time bound in the same
+parameters.
 
-The two stack results in Table~\ref{tab:lengths} have different hypotheses.
-Section~\ref{sec:visible} uses the matched-word matrix span
-of Kiefer et al.~\cite[Proposition~6.2]{kmoww}.
-For one-turn pushdowns and linear grammars, Balaji, Clemente, Nosan,
-Shirmohammadi and Worrell~\cite[Section~V]{bcnsw} treat the marked-middle
-reduction to multitape multiplicity equivalence and bounded languages,
-while Spacedust9016~\cite{linear} decides equivalence for unmarked
-unambiguous linear grammars (and mod-2 multiplicity) via right-stripping
-and residual-list bounds \(B(n+1,m)=B(n,m^3)+1+m\).
-Section~\ref{sec:linear} adapts that elimination strategy to arbitrary
-field weights using a finite-rank coefficient calculus giving the bound
-\(m+K(r-1,8rm)\) and applies it directly to finite-success unmarked
-one-turn pushdown automata.
-Equivalence of general unambiguous context-free grammars remains open.
-For background on the difficulty of distinguishing words by generating
-series, see Makarov~\cite{makarov}.
-The positive theorems of Sections~\ref{sec:balances}--\ref{sec:linear} are
-proved internally from standard algebra and arithmetic; only the negative
-undecidability remark in Section~\ref{sec:implicit} invokes the standard
-undecidability of two-counter machine halting~\cite{dudenhefner}.
+To transfer a complexity bound between the two models one also needs
+to control the size of the translation. We decide inclusion directly
+for one-way machines with fixed counter and reversal bounds. The
+simulation from Parikh automata to counter machines preserves
+the number of accepting runs when the final constraint has an
+unambiguous presentation. With this convention, the same inclusion
+bound applies to their Parikh model at fixed dimension with unary
+entries (Corollary~\ref{cor:parikh}).
+Baumann et al.~\cite[MR3]{bgkmpz} give a language-preserving logspace
+translation from reversal-bounded counter automata to integer vector
+addition systems with states.
 
-\subsection{Structure of the counter proof}
+The distinction between a fixed reversal bound and a binary input
+bound already arises for deterministic machines. For binary bounds
+Howell and Rosier~\cite[Theorem~6
+and Section~3.3]{hr} proved \(\mathsf{PSPACE}\)-hardness of deterministic
+two-counter nonemptiness and discussed the transfer to equivalence.
+Their Corollary~5 gives \(\mathsf{NEXPTIME}\)-complete nonemptiness
+for deterministic machines with three counters. In their simulation
+the input supplies the nondeterministic choices. If each elementary
+step, even a forced step, reads its own transition name, the word
+encodes the computation uniquely. Thus unit weights suffice to make
+equivalence to zero \(\mathsf{coNEXPTIME}\)-hard over every field
+with three counters and a binary budget. Section~\ref{sec:hard}
+gives the two-counter simulation on a unary clock and bounds the
+number of bits needed for the counter values.
 
-Section~\ref{sec:balances} replaces the counters by a graph with an
-integer vector on each edge and one balance test at the end. It also
-bounds the silent steps on a successful path. Sections~\ref{sec:detectors}
-and~\ref{sec:rational-function} use that graph to detect the first
-discrepancy in a matrix of univariate series, each entry a constant term
-of a rational function. Bounding the first nonzero index of one entry
-now suffices. Section~\ref{sec:positive} uses sections of series in
-positive characteristic. Section~\ref{sec:rational} uses differential
-equations for rational weights, and Section~\ref{sec:uniform} removes
-the dependence on coefficient heights. The rational space argument in
-Section~\ref{sec:decision} needs only Sections~\ref{sec:balances}--\ref{sec:rational-function}
-and~\ref{sec:rational}.
+For weighted machines a translation that preserves the language
+can lose information. Two paths of weights \(1\) and \(-1\) for the
+same word can cancel within a single machine. Over \(\Q\), even series
+with the same support may assign different nonzero weights to a word.
+Since Theorem~\ref{thm:counters} compares the sum for each word,
+the construction in Section~\ref{sec:balances} preserves individual
+paths and their weights. Once we have bounded the silent steps, a
+signed encoding of pairs of paths lets us recover a rational witness
+estimate from the holonomic count bounds of~\cite{bckn}
+(Section~\ref{sec:space}). This argument uses a sum of squares over
+\(\Q\). In characteristic two even two unit squares cancel.
+
+Worrell~\cite{worrell} uses matrix substitutions to test multitape
+multiplicity automata. In our setting we must also extract the
+balances from the product, although their partial sums can be
+unbounded. The link between polynomial identities and ordered
+factors is familiar from
+Shirshov's height theorem~\cite{height}.
+Here the Laurent support of the matrices gives a further bound on
+the number of distinct factors. For sections of rational series in
+positive characteristic see Adamczewski and Bell~\cite{ab}.
+
+With just one counter the companion work~\cite{pwone} dispenses
+with the reversal bound altogether. Appendix~\ref{app:contexts}
+explains why the argument using a common space of suffix functions
+fails for two counters.
+
+Kiefer et al.~\cite[Theorem~5.3]{kmoww} compare rational functions
+of accumulated rewards. Here we need only the zero-balance
+coefficient, which is the same for \(x\) and \(x^2\), for example.
+Requiring equality of the rational functions would therefore be
+too strong.
+
+For visible stacks, Kiefer et al.~\cite[Proposition~6.2]{kmoww}
+use the span of matrices of well-matched words over \(\Q\).
+Section~\ref{sec:visible} extends this argument to arbitrary fields
+and accounts for unmatched calls and returns. For linear grammars,
+Harju and Karhum\"aki~\cite{hk} reduce multiplicity equivalence to
+two-tape equivalence when a symbol marks the middle. Balaji,
+Clemente, Nosan, Shirmohammadi and Worrell~\cite[Section~V]{bcnsw}
+discuss this case and the case of bounded languages.
+
+For unmarked linear grammars the notes of
+Spacedust9016~\cite{linear} give an elimination argument for
+unambiguous equivalence and multiplicity modulo two. Their bound
+\(B(n+1,m)=B(n,m^3)+1+m\) tracks lists of residuals. We use two
+dimensions, one for the derivative equations and one for the tests.
+A pivot changes them from \((A,B)\) to at most \((A+B,A+2B)\).
+The resulting length bound is exponential in the number of variables
+over any field. It applies even when two one-turn machines turn at
+different unmarked positions (Section~\ref{sec:linear}).
+
+Our companion paper on height reversals~\cite{pwstack} treats more
+turns without giving such a length bound. Neither argument covers
+general unambiguous context-free grammars. Makarov~\cite{makarov}
+discusses the difficulty of distinguishing words by generating series.
+
+We prove the positive results in full, including the elimination
+argument, and describe finite checks of the constructions in
+Section~\ref{sec:checks}. The undecidability result for an unspecified
+bound on successful paths in Section~\ref{sec:implicit} uses
+two-counter machine halting~\cite{dudenhefner}.
 
 \section{From counter histories to integer balances}\label{sec:balances}
+
+A counter can carry an arbitrarily large value across a reversal.
+How can a finite graph check a zero test made later in the run?
+Consider a counter starting at zero with updates
+\[
+             +1,\ +1,\ -1 \qquad\big|\qquad +1,\ -1,\ -1 .
+\]
+At the bar the counter still holds one unit. If we keep a separate
+balance on each side, the transfer \((-1,1)\) cancels the two net
+changes \((1,-1)\). No other transfer does so. This uniqueness lets
+the graph guess the height at the bar and check the guess at the end
+of the path. Monotonicity on either side of each reversal will also
+let us check every intervening zero test.
 
 A \emph{balanced path} in a finite directed graph runs from a designated
 source to a designated sink and has total label zero in \(\Z^m\).
 There is no test on a partial sum. Edges also carry input labels and
-weights. For the discrepancy machine construct such a graph with
+weights. The graph for the discrepancy machine has
 \[
      m=c\bigl(1+\lfloor k/2\rfloor\bigr)
 \]
 coordinates. Write \(P\) for its number of vertices, including the
-source and sink. Each coordinate of an edge label has absolute value
+distinct source and sink. Each coordinate of an edge label has absolute value
 at most one.
 
 \subsection{Recording the changes of direction}
 
 For each counter the finite control records a flag, zero or positive,
-and the number \(r\) of reversals to date. Initially \(r=0\), with
-direction up. A first nonzero update must be an increment. An update
-of zero preserves both flag and direction. An increment sets the flag
-to positive. A decrement requires a positive flag and guesses either
-flag afterwards. Test all the old flags before carrying out an edge,
-change directions where necessary, and reject a reversal count in
-excess of the budget.
+and the number \(r\) of reversals so far. Initially \(r=0\) and the
+direction is up, since the first nonzero update must be an increment.
+The control checks all tests against the old flags before updating
+any of them. A zero update preserves both flag and direction. An
+increment sets the flag to positive. A decrement requires a positive
+flag and guesses either flag afterwards. Each change of direction
+increases the corresponding \(r\), and an edge exceeding the reversal
+budget is disabled.
 
-Allocate \(1+\lfloor k/2\rfloor\) coordinates, called slots, to each
-counter. Post a nonzero update to slot \(1+\lfloor r/2\rfloor\), using
-the count \emph{after} the change of direction. A slot thus records an
+Each counter starts in the first of \(1+\lfloor k/2\rfloor\)
+coordinates, called slots.
+A nonzero update contributes to slot \(1+\lfloor r/2\rfloor\), using
+the count \emph{after} any change of direction. A slot thus records an
 increasing part followed by a decreasing part, either possibly empty.
-Just before the first increment in a new slot, guess the current height
-\(h\) and post \(h\) copies of the vector that subtracts one from the
-old slot and adds one to the new slot. Require \(h=0\) for an old zero
-flag and \(h\ge 1\) for an old positive flag. After the final test,
-transfer the remaining height out of the last slot, with no receiving
-slot. All unused slots stay at zero.
+At a change of slot, just before the new increment, the graph guesses the
+current height \(h\) and transfers \(h\) units from the old slot to
+the new one. Each unit subtracts one from the old coordinate and adds
+one to the new coordinate. After the final test the graph transfers
+the remaining height out of the last slot, with no receiving slot.
+Every transfer, including this last one, requires \(h=0\) for a zero
+flag and \(h\ge 1\) for a positive flag. All unused slots stay at zero.
 
-Each specified transfer has exactly one implementation. Use a bypass
-for zero and a mandatory silent unit edge followed by a silent unit
-loop and a single exit for a positive height. These edges have weight
-one. Private states fix the pending original edge and all flag choices.
-Perform simultaneous transfers in counter order, then execute the
-original update with its input and weight exactly once. Use private
-edges from the source and to the sink for the initial and final choices.
+To count each original path once, we need a unique way to realize
+each transfer. The graph uses a bypass for a zero transfer and, for a
+positive transfer, a mandatory unit edge, a unit loop traversed
+\(h-1\) times and a single exit. All these edges are silent and
+have weight one. Private states remember the pending original edge
+and all flag choices. Simultaneous transfers occur in counter order,
+followed by the original update with its input and weight exactly
+once. Private edges from the source and to the sink encode the
+initial and final choices.
 There are at most \((2(k+1))^c\) records at each original state and at
 most \(2^c\) choices of new flags for each record and edge. Each choice
 requires \(O(c+1)\) private states. In particular \(P\) can be counted
@@ -262,13 +435,17 @@ Successful paths and balanced paths are in bijection, preserving both
 input words and weights.
 \end{lemma}
 \begin{proof}
-A run supplies every flag and every transfer height. In each slot its
-incoming height plus its net change equals its outgoing height, so the
-labels sum to zero.
+A successful run supplies every flag and every transfer height.
+Balance in each slot is precisely the conservation law
+\[
+   \text{incoming height}+\text{increments}-\text{decrements}
+        =\text{outgoing height}.
+\]
+The run satisfies these equations, so its image is balanced.
 
-Conversely, these same equations hold on any balanced path. They
-determine the outgoing heights successively from the initial height
-zero. During an increasing part the recorded flags follow from the
+Conversely, on a balanced path these equations determine the outgoing
+heights successively from the initial height zero. During an
+increasing part the recorded flags follow from the
 incoming height and the increments. During a decreasing part the final
 height is nonnegative. At every position with a decrement still to
 come the height is strictly positive. A guessed zero at such a position
@@ -282,19 +459,24 @@ choice once the run is specified.
 
 \subsection{A uniform bound on the silent steps}
 
-Unbalanced walks can have arbitrarily many silent steps. Finite success
-has a stronger consequence for balanced paths than merely making each
-coefficient well defined.
+The transfer loops illustrate why we cannot simply rule out silent
+cycles. What finite success excludes on a balanced path is a
+nonempty collection of available silent cycles with zero total
+displacement. Repeating such a collection would give infinitely many
+successful paths for the same word. This restriction already bounds
+the number of silent steps linearly in the word length.
 
 \begin{lemma}[Silent steps]\label{lem:silent}
 Every balanced path reading a word of length \(n\) satisfies
 \begin{equation}\label{eq:silent}
   \#\{\text{silent steps}\}\le C(n+1),
-  \qquad C=P\bigl(1+m\,m!\,P^m\bigr).
+  \qquad C=P\bigl(1+m\,m!\,P^m\bigr)-1.
 \end{equation}
 \end{lemma}
 \begin{proof}
-Erase simple cycles successively from the \(n+1\) silent stretches.
+The \(n\) letters split the path into \(n+1\) silent stretches,
+including possibly empty ones. We erase simple cycles successively
+from these stretches.
 At most \((P-1)(n+1)+n\) edges remain, including the \(n\) letter
 edges. Each erased cycle has length at most \(P\), so its displacement
 has maximum norm at most \(P\). Their total displacement \(b\) is the
@@ -303,36 +485,48 @@ negative of the displacement left behind. Hence
 
 Let the columns of a matrix \(U\) be the distinct displacements of the
 erased cycles, each represented by one such cycle. There is no
-nonzero rational vector \(z\ge0\) with \(Uz=0\). Otherwise clear
-denominators and insert the indicated cycles any number of times into
-the original path. Even a cycle exposed by earlier erasures is a closed
-walk based at a vertex of the original path. Insertions preserve all
+nonzero rational vector \(z\ge0\) with \(Uz=0\). Otherwise clearing
+denominators would give a nonempty collection of cycles that we could
+insert any number of times into the original path. Even a cycle
+exposed by earlier erasures is a closed walk based at a vertex of
+the original path. Insertions preserve all
 subsequent edges since the graph never tests partial sums. This would
 give infinitely many balanced paths for the same word, contrary to
 Lemma~\ref{lem:paths} and finite success.
 
-Initially \(U\lambda=b\) with \(\lambda\) the multiplicities. If the
-columns with positive multiplicity are dependent, take a nonzero
-rational dependence \(z\) on them, oriented so that \(\sum_j z_j\ge0\).
-It has both signs. Increase \(\tau\) from zero in \(\lambda+\tau z\)
-until some positive coordinate reaches zero. The new representation
-has smaller support and at least the old total multiplicity. Iteration
+It suffices to bound the total multiplicity on an independent set of
+columns. Indeed, initially \(U\lambda=b\) with \(\lambda\) the cycle
+multiplicities. If the columns in its support are dependent, there is
+a nonzero rational dependence \(z\) on them with \(\sum_j z_j\ge0\),
+after changing its sign if necessary. It has both signs. Increasing
+\(\tau\) from zero until a component in the support of
+\(\lambda\) first vanishes in \(\lambda+\tau z\) shrinks the support and preserves
+nonnegativity without decreasing the total multiplicity. Iteration
 leaves \(j\le m\) independent columns. On a nonsingular \(j\)-row
 minor, Cramer's rule bounds each remaining multiplicity by
 \(j!P^j(n+1)\). The denominator is a nonzero integer and exactly one
 numerator column is replaced by \(b\). An empty support needs no
-estimate. Adding at most \(P\) steps per erased cycle to the remaining
-silent steps proves~\eqref{eq:silent}.
+estimate. In particular, when \(m=0\) there are no erased cycles.
+The remaining silent steps cost at most \((P-1)(n+1)\), and the
+erased cycles cost at most \(P m\,m!P^m(n+1)\) steps in all.
 \end{proof}
 
 \section{Detecting a discrepancy at a fixed length}\label{sec:detectors}
 
+The balance condition depends only on the sum of the edge labels,
+so we can record it with commuting variables. The opening example
+shows what goes wrong if we do the same for the letters of the input.
+To distinguish \(ab\) from \(ba\) we use two matrix products. The
+first computes the weight of a given word. The second lets us test
+all words of that length for a nonzero weight.
+
 Let \(x=(x_1,\ldots,x_m)\) be commuting Laurent variables and write
-\(x^v=\prod_i x_i^{v_i}\). Give an edge of weight \(\omega\) and
-displacement \(v\) the monomial \(\omega x^v\). Sum parallel monomials
-in the corresponding matrix entry. Write \(E_0\) for the silent matrix
-and \(A_a\) for the matrix of \(a\)-edges. In the ring of power series
-in \(y\) with Laurent polynomial coefficients put
+\(x^v=\prod_i x_i^{v_i}\). An edge of weight \(\omega\) and displacement
+\(v\) contributes the monomial \(\omega x^v\) to the corresponding
+matrix entry, where we sum over parallel edges. Write \(E_0\) for
+the silent matrix and \(A_a\) for the matrix of \(a\)-edges. We mark
+silent steps by \(y\) and work with power series in this variable
+whose coefficients are Laurent polynomials. Put
 \[
            S=(I-yE_0)^{-1},\qquad T_a=A_aS .
 \]
@@ -350,24 +544,29 @@ provides a unique padding for each silent count up to \(C(n+1)\).
 Lemma~\ref{lem:silent} shows that no contributing path is discarded,
 even when the final sum is zero.
 
-For a fixed \(n\), the functional in~\eqref{eq:word} is linear. Thus an
-identity among products for words of equal length remains valid in
-every common left and right context. The useful finite quantity here
-is the rank \(P^2\) of the matrix module over its commutative ring.
-A dimension bound over \(\F\) modulo a common space of suffix functions
-also yields short periods for one counter
-(Lemma~\ref{lem:quotient}). The two-counter example in
-Appendix~\ref{sec:limits} shows why that bound fails here.
+The \(\F\)-linear functional on \(T_w\) in~\eqref{eq:word} depends
+only on \(n\). Thus an \(\F\)-linear relation among products for
+equal-length words gives the same relation among their discrepancies,
+even after we adjoin a common prefix and suffix.
+We will use this observation to replace a factor of a witness while
+leaving its surroundings fixed.
 
-For each letter \(a\) let \(G_a\) be a \(D\times D\) detector matrix whose
+The matrices form a free module of rank \(P^2\) over a commutative
+ring. One might try to work directly over \(\F\) by taking suffix
+functions modulo a common subspace. Appendix~\ref{app:contexts}
+shows why this gives a useful dimension bound for one counter
+(Lemma~\ref{lem:quotient}) and why it fails already for two.
+
+For each letter \(a\) let \(G_a\) be a \(D\times D\) matrix whose
 entries, across all letters, are independent commuting indeterminates.
-Write \(G_w\) for their ordered product, with \(G_\eps=I\). Consider
+The ordered product \(G_w\), with \(G_\eps=I\), defines the series
 \[
         F(t)=\sum_{w\in\Sigma^*} f(w)t^{|w|}G_w .
 \]
-We will choose \(D\) so that at each \(n\) the vanishing of
-\([t^n]F(t)\) implies the vanishing of \(f\) on \(\Sigma^n\).
-The converse is immediate.
+We call this family of matrices a \emph{detector} if, for
+every \(n\), the vanishing of \([t^n]F(t)\) implies the vanishing
+of \(f\) on \(\Sigma^n\). The converse is immediate. The next two
+constructions choose \(D\) independently of \(n\).
 
 \subsection{A smaller matrix in characteristic zero}
 
@@ -375,14 +574,17 @@ The converse is immediate.
 In characteristic zero \(D=P\) suffices.
 \end{lemma}
 \begin{proof}
-Fix \(n\). For each entry and each commutative monomial in the
-indeterminates of the \(G_a\), form the row of its integer coefficients
-in that entry of \(G_w\), indexed by \(w\in\Sigma^n\). The discrepancy
-vector \(v=(f(w))_{w\in\Sigma^n}\) lies in the \(\F\)-span of these
-rows. In fact, substitute \(T_a\) for \(G_a\) in the monomial expansion,
-multiply by the endpoints and apply the linear operation
-in~\eqref{eq:word}. This gives one scalar per row, common to all its
-columns. The argument includes \(n=0\).
+At length \(n\) the same integer matrix describes both the possible
+discrepancies and the test for their vanishing. Its columns are indexed
+by \(w\in\Sigma^n\). For each entry of \(G_w\) and each monomial in
+the detector indeterminates, the corresponding row lists the integer
+coefficients of that monomial in that entry as \(w\) varies.
+
+The discrepancy vector \(v=(f(w))_{w\in\Sigma^n}\) lies in the
+\(\F\)-span of the rows. Indeed, substituting \(T_a\) for \(G_a\)
+in the monomial expansion is possible when \(D=P\). Applying the
+endpoints and the linear operation in~\eqref{eq:word} then gives one
+scalar per row, common to all its columns. This includes \(n=0\).
 
 If \([t^n]F=0\), then \(v\) is orthogonal to every row. A basis chosen
 over \(\Q\) has a positive definite Gram matrix over \(\Q\). Its
@@ -391,14 +593,20 @@ span. Hence \(v=0\). The positivity argument concerns only rational
 rows, so it imposes no order on \(\F\).
 \end{proof}
 
-In characteristic two, take scalar letter weights \(x\) and \(x^{-1}\)
-and apply \(\CT_x\). At length two the two mixed words both have value
-one. In a generic scalar substitution they contribute the same monomial
-twice. We next give a dimension that also works in this case.
+In characteristic two the row space can meet its orthogonal
+complement nontrivially. For example, with scalar letter weights
+\(x\) and \(x^{-1}\) followed by \(\CT_x\), both mixed words of length
+two have value one. A generic scalar substitution therefore counts
+the same monomial twice and gives zero. To prevent cancellation we
+will isolate one word by recording how often its periodic pieces
+repeat.
 
 \subsection{Short periods from few factors}
 
-Call a letter written out individually a \emph{literal}. A power
+We start with a combinatorial observation. If a long word has few
+distinct factors of a given length, we can describe it by listing
+short periods and writing out the intervening letters. We call
+each such letter a \emph{literal}. A power
 \(u^e\) with \(u\ne\eps\) and \(e\ge1\) has period length \(|u|\).
 We allow adjacent powers and an empty list of powers.
 
@@ -439,56 +647,110 @@ are distinct, so there are at most \(h\) more letters besides the
 initial \(h-1\).
 \end{proof}
 
-\subsection{An alternating identity in arbitrary characteristic}
+\subsection{A polynomial matrix size in arbitrary characteristic}
 
-Put \(\alpha=\max(1,|\Sigma|)\) and choose
+A first witness may have too many distinct factors for
+Lemma~\ref{lem:factors} to apply to the whole word. We therefore
+cut it into pieces to which the lemma does apply. Two bounds
+control the number of cuts. Counting Laurent monomials bounds the
+number of distinct factors of length \(h\), and a matrix identity
+limits the length of a strictly decreasing sequence of such
+factors at disjoint positions. This avoids enumerating subsets
+of all words of that length.
+
+\begin{lemma}[Short factors of a first witness]\label{lem:short}
+Fix a length admitting a witness and let \(w\) be the lexicographically
+first one at that length. Put
 \begin{equation}\label{eq:dimension}
-  h=P^2,\quad r=h+1,\quad M=1+h\alpha^{h(h+1)},\quad
-  D=1+(3h+1)M .
+ \begin{aligned}
+ h&=2P-1, & a&=(P-1)(h-1),\\
+ H&=P^2(a+1)\bigl(2(h+a)+1\bigr)^m, &
+ M&=1+h(H-1),\qquad D=3hM .
+ \end{aligned}
 \end{equation}
-
-\begin{lemma}\label{lem:alternating}
-With \(D\) as in~\eqref{eq:dimension}, if \(f\) is nonzero at length
-\(n\), then \([t^n]F\ne0\) over every field.
+There are at most \(H\) distinct length-\(h\) factors of \(w\).
+The word is a concatenation of fewer than \(2hM\) literals and powers
+whose periods have total length at most \(hM\).
 \end{lemma}
 \begin{proof}
-Order the alphabet and take the lexicographically first word \(w\)
-at that length with \(f(w)\ne0\). It cannot contain \(r\) disjoint
-length-\(h\) factors in strictly decreasing lexicographic order from
-left to right. Otherwise divide the interval they occupy into \(r\)
-blocks \(v_i\), starting at those occurrences and ending the last block
-at the end of the last occurrence. For \(P\times P\) matrices over a
-commutative ring one has
+The matrices \(T_v\) of the distinct length-\(h\) factors are
+linearly independent over \(\F\). In a dependence, replace an
+occurrence of the greatest factor with nonzero coefficient by the
+smaller factors in the relation. The common context and length
+preserve the relation under~\eqref{eq:word}, yet every replacement
+has discrepancy zero. This contradicts \(f(w)\ne0\).
+
+To count dimensions, cancel the final \(S\) by right multiplication
+by \(S^{-1}\) and multiply all products by
+\(\det(I-yE_0)^{h-1}\). Both operations are injective. Each entry is
+now a Laurent polynomial from \(h\) letter matrices and \(h-1\)
+adjugates. Its \(y\)-degree is at most \(a\), with no negative
+powers of \(y\), and each \(x\)-radius is at most \(h+a\).
+Counting entries and monomials gives \(H\).
+
+Next, \(w\) cannot contain \(h+1\) disjoint length-\(h\) factors
+in strictly decreasing order from left to right. Otherwise let
+\(v_i\) run from the start of occurrence \(i\) to just before the
+next occurrence, with the last block equal to the last factor.
+For \(r=h+1=2P\), the Amitsur--Levitzki identity gives
 \[
   \sum_{\pi\in\mathfrak S_r}\operatorname{sgn}(\pi)
        T_{v_{\pi(1)}}\cdots T_{v_{\pi(r)}}=0.
 \]
-Expand multilinearly in the \(h\) matrix units. For each choice of
-units some two coincide, and transposing their indices pairs opposite
-terms even in characteristic two. The original concatenation is
-uniquely greatest among the permutations because the first \(h\)
-letters distinguish any two blocks. Apply~\eqref{eq:word} in the
-unchanged context. Only the original order can contribute, a
-contradiction.
+Here is Rosset's argument~\cite{rosset} with the change of
+characteristic made explicit. For generic \(P\times P\) matrices
+\(B_i\) over a rational polynomial ring, let
+\(X=\sum_{i=1}^r e_i B_i\) with exterior generators \(e_i\).
+Cyclically moving the first entry around a trace of \(X^{2j}\)
+introduces a minus sign, so the trace is zero for \(j\ge1\).
+The entries of \(X^2\) lie in the commutative even subalgebra.
+Newton's identities give characteristic polynomial \(\xi^P\) for
+\(X^2\), and Cayley--Hamilton gives \(X^{2P}=0\). The coefficient
+of \(e_1\cdots e_r\) is the alternating sum. Its entries have
+integer coefficients, so the identity specializes over every
+commutative ring, including in characteristic two.
 
-Cut off the shortest prefix containing \(r\) distinct length-\(h\)
-factors, and repeat on the remainder until no such prefix exists.
-Each cut prefix contains exactly \(r\) such factors. If \(r\) prefixes
-had the same set of factors, we could choose one successively smaller
-factor in each of them. Hence at most
-\(h(\alpha^h)^r=M-1\) prefixes are cut off. Detach the last letter of
-each as a literal. The shortened prefixes and the final remainder give
-at most \(M\) pieces to which Lemma~\ref{lem:factors} applies.
-Altogether there are at most \((2h+1)M\) literals and the period sum
-is at most \(hM\).
+The original concatenation is uniquely greatest among the permutations
+because the first \(h\) letters distinguish any two blocks.
+Applying~\eqref{eq:word} in the unchanged context leaves only
+\(f(w)\), a contradiction.
 
-Build a finite path for the literals in this description. At a power
-insert a cycle spelling its period at the current vertex and a silent
-exit from that vertex to a fresh one. Put a fresh indeterminate on
-one edge of each cycle and weight one elsewhere. A period of length
-\(j\) adds \(j-1\) cycle vertices and one exit vertex, so the total
-number of vertices is at most \(D\). The silent exits are acyclic.
-Sum them into a leading closure and a closure after each letter, as
+For each occurrence of a length-\(h\) factor record the length of
+a longest decreasing sequence of disjoint occurrences ending there.
+These labels lie in \(\{1,\ldots,h\}\). Two disjoint occurrences
+with the same label must be in nondecreasing lexicographic order,
+since otherwise the first sequence could be extended by the second
+occurrence.
+
+Cut off the shortest prefix containing \(h+1\) distinct length-\(h\)
+factors and repeat until this is impossible. In each cut prefix
+two distinct factors have occurrences with the same label. Charge
+that prefix to one such label. For a given label, order each charged
+pair by factor value. The larger value in one pair is at most the
+smaller value in the next pair, since the two prefixes are disjoint.
+This argument allows overlaps \emph{within} a pair. There can be at
+most \(H-1\) charges per label. Detaching the last letter of each
+cut prefix leaves at most \(M\) pieces, each with at most \(h\)
+distinct length-\(h\) factors. Lemma~\ref{lem:factors} gives at most
+\((2h-1)M+(M-1)\) literals including the detached letters, and
+period sum at most \(hM\).
+\end{proof}
+
+\begin{lemma}[Detection over any field]\label{lem:alternating}
+With \(D\) as in~\eqref{eq:dimension}, if \(f\) is nonzero at length
+\(n\), then \([t^n]F\ne0\) over every field.
+\end{lemma}
+\begin{proof}
+To isolate \(w\) we build a graph from the decomposition in
+Lemma~\ref{lem:short}. A literal extends the current path by one
+edge to a new vertex. For a power, we need only one copy of the
+period. We put a cycle spelling it at the current vertex and add
+a silent exit from that vertex to a fresh one. One edge of each
+cycle carries a fresh indeterminate and all other weights are one.
+A period of length \(j\) adds \(j-1\) cycle vertices and one exit
+vertex. Including the starting vertex costs at most
+\(1+(2hM-1)+hM=D\) vertices. The silent exits are acyclic.
+We sum them into a leading closure and a closure after each letter, as
 in~\eqref{eq:word}. Between the endpoints the monomial recording the
 prescribed lap counts selects exactly one path spelling \(w\), even
 for adjacent powers with identical periods. Its coefficient in the
@@ -498,17 +760,22 @@ generic matrix test. A zero matrix polynomial would remain zero under
 this operation.
 \end{proof}
 
-\section{A rational function for each matrix entry}\label{sec:rational-function}
+\section{Matrix entries as constant terms}\label{sec:rational-function}
 
-Use either matrix size justified in Section~\ref{sec:detectors}. Put
+We can now detect a discrepancy at any prescribed length. To bound
+the first such length, we need a single expression for the entire
+series. A tensor product makes the balance graph and the detector
+read each letter together. Summing over the resulting walks takes
+one matrix inverse.
+
+For either choice of \(D\) in Section~\ref{sec:detectors}, set
 \[
  \ell=PD,\qquad q=m+1,\qquad z=(x_1,\ldots,x_m,y),
  \qquad d=(\ell+1)(C+2).
 \]
-A letter advances the input degree by one and consumes another \(C\)
-units of the allowance in~\eqref{eq:silent}. This accounts for the
-two powers of \(y^{-C}\) in the following formulas, one per letter
-and one for the initial gap. Define
+Each letter increases the silent-step allowance in~\eqref{eq:silent}
+by \(C\). We attach \(t y^{-C}\) to each letter and reserve an
+additional \(y^{-C}\) for the initial gap. Thus the matrix to invert is
 \[
  B(t)=I_\ell-y E_0\otimes I_D
             -t y^{-C}\sum_{a\in\Sigma} A_a\otimes G_a .
@@ -537,18 +804,32 @@ to the \(y\)-radius. The definition of \(d\) also covers the outside
 factors. With graph weights and detector entries treated as distinct
 parameters, the total parameter degree is at most \(2\ell\), and the
 combined parameter and \(t\)-degree is at most \(3\ell\le d\).
-Moreover \(Q(0,z)\) has no negative powers of \(y\) and has \(y\)-constant
-coefficient one. At each \(t\)-degree only finitely many silent counts
-can enter the constant term. Thus its coefficients are polynomials
-in the parameters. In particular we may specialize them even at points
-where a later differential equation degenerates.
+Moreover \(Q(0,z)\) has no negative powers of \(y\) and has
+\(y\)-constant coefficient one. At each \(t\)-degree only finitely
+many silent counts contribute to the constant term, so its
+coefficients are polynomials in the parameters. We can therefore
+specialize the series even at points where a differential equation
+for it degenerates.
 
-\section{Sections in positive characteristic}\label{sec:positive}
+\section{Reading the index in positive characteristic}\label{sec:positive}
 
-Assume \(\operatorname{char}\F=p>0\) and use~\eqref{eq:dimension}.
-For the proof, adjoin the detector indeterminates to the field and
-pass to a perfect closure. For \(0\le j<p\) define a section of a
-Laurent series by
+How many digits do we need to specify the first nonzero index?
+A section of a series extracts the coefficients whose exponent
+vectors lie in a given residue class. Such operators are standard
+in the study of diagonals~\cite[Section~5]{ab}. Adamczewski, Bostan
+and Caruso~\cite[Theorem~3.3]{abc} use invariant spaces to bound
+algebraic degrees of generalized diagonals. Here we use the dimension
+of an invariant space to bound the index of the \emph{first} nonzero
+coefficient in an iterated Laurent expansion.
+
+In characteristic \(p>0\), Frobenius lets us remove one base-\(p\)
+digit at a time. Each step preserves the denominator and the bound
+on the support of the numerator, so the dimension of the numerator
+space bounds how many digits we need.
+
+Here \(D\) is given by~\eqref{eq:dimension}. For the proof we adjoin
+the detector indeterminates to \(\F\) and pass to a perfect closure.
+For \(0\le j<p\) the \(j\)-th \emph{section} of a Laurent series is
 \[
  \Lambda_j\left(\sum_{a,\nu} c_{a,\nu}t^a z^\nu\right)
        =\sum_{a,\nu} c_{pa+j,p\nu}^{\,1/p} t^a z^\nu .
@@ -559,54 +840,68 @@ Laurent expansion, including negative exponents. Frobenius gives
 \[
       \Lambda_j(H/Q)=\frac{\Lambda_j(HQ^{p-1})}{Q}.
 \]
-If \(H\) is supported on the box
-\([0,d]\times[-d,d]^q\), the new numerator is supported on that same
-box. Multiplication enlarges the box by a factor at most \(p\), and
-the section rescales it.
+If \(H\) is supported in the box
+\[
+     [0,\ell]\times[-\ell,\ell]^m\times[-C\ell,\ell+1],
+\]
+so is the new numerator. This box contains \(U,Q\) by counting
+the \(y^{-C}\) and \(y\) factors in~\eqref{eq:entry}.
+Multiplication enlarges the box by a factor of at most \(p\)
+and the section rescales it, with digit subtraction only in \(t\).
 
 \begin{proposition}\label{prop:positive}
-In characteristic \(p>0\), setting \(b\) equal to the number of
-monomials in the box gives
+In characteristic \(p>0\), the box has \(b\) monomials and
 \begin{equation}\label{eq:positive}
- b=(d+1)(2d+1)^q,\qquad
- f\ne0\ \Longrightarrow\ \exists w\quad f(w)\ne0,\quad |w|<p^b .
+ \begin{aligned}
+ b&=(\ell+1)(2\ell+1)^m\bigl((C+1)\ell+2\bigr),\\
+ f\ne0&\ \Longrightarrow\ \exists w\quad f(w)\ne0,\quad |w|<p^{b-1}.
+ \end{aligned}
 \end{equation}
 \end{proposition}
 \begin{proof}
-Choose a nonzero entry in~\eqref{eq:entry} by
-Lemma~\ref{lem:alternating}. Starting with its numerator \(U\ne0\),
-take the span of all numerators reached by at most \(i\) sections.
-These spaces have dimension at most \(b\). The maps on numerators are
-additive and semilinear for inverse Frobenius. Thus equality of two
-successive spans implies stability. Starting at dimension one, the
-sequence has stabilized by \(i=b-1\).
+If \(f\ne0\), Lemma~\ref{lem:alternating} gives a nonzero entry
+\(F_{ij}\) in~\eqref{eq:entry}, with numerator \(U\ne0\).
+Let \(V_l\) be the span of the numerators reached from \(U\) by at
+most \(l\) sections. These spaces have dimension at most \(b\).
+The maps on numerators are additive and semilinear for inverse
+Frobenius. Thus \(V_l=V_{l+1}\) implies that \(V_l\) is stable under
+all sections. Since \(\dim V_0=1\), the sequence has stabilized by
+\(l=b-1\).
 
-On numerators the map \(H\mapsto\CT_{t,z}(H/Q)\) is linear. Apply
-the sections for the base-\(p\) digits of an index \(n\), least
-significant digit first. The full constant term of the result is
+On numerators the map \(H\mapsto\CT_{t,z}(H/Q)\) is linear. After
+the sections for the base-\(p\) digits of \(n\) have been applied,
+least significant digit first, the full constant term is
 \([t^n]F_{ij}\) up to the corresponding iterate of inverse Frobenius.
 For \(n=0\) the empty sequence is allowed. A nonzero coefficient
 therefore gives a nonzero value on the stabilized span and hence on
 some generator reached in at most \(b-1\) steps. The resulting index
-is less than \(p^b\), and its matrix coefficient requires at least one
-nonzero word coefficient.
+is less than \(p^{b-1}\), and its matrix coefficient requires at
+least one nonzero word coefficient.
 \end{proof}
 
-The field extension serves only to prove the bound. Testing words up
-to that length uses the original field alone.
+The perfect closure was needed only in the proof. For fixed \(c,k\)
+the number \(m\) of balances is constant, so \(P,C,H,M,D,\ell,b\)
+are polynomially bounded in the graph description. A length below
+\(p^{b-1}\) therefore takes only \(O(b\log p)\) bits to write down,
+whether or not the field is finite.
 
 \section{Differential equations and rational weights}\label{sec:rational}
 
-In characteristic zero take \(D=P\). We first give an integer size
-estimate for rational weights. The same construction with indeterminate
-weights will be used in Section~\ref{sec:uniform}.
+In characteristic zero we can read off an index without using its
+digits. The operator \(\theta=t\,d/dt\) multiplies each monomial by
+its exponent, since \(\theta(t^s)=s t^s\). Comparing the lowest
+power of \(t\) in a differential equation for a nonzero entry will
+therefore give an integer polynomial having the first nonzero index
+as a root. For rational weights it suffices to bound the coefficients
+of this polynomial.
 
-For an integer polynomial, allowing Laurent monomials, write
+In characteristic zero we use \(D=P\). For an integer
+polynomial, allowing Laurent monomials, write
 \(\norm{U}\) for the sum of the absolute values of its coefficients,
 counting all variables including the detector entries. This norm is
-submultiplicative. Take a common positive denominator \(\Delta\) of
-the graph weights and put \(A=\Delta+\sum_e|\Delta w_e|\), including
-the initial, final and auxiliary edges. In~\eqref{eq:entry} use
+submultiplicative. For rational graph weights \(w_e\) let \(\Delta\)
+be a common positive denominator and put \(A=\Delta+\sum_e|\Delta w_e|\),
+including the initial, final and auxiliary edges. In~\eqref{eq:entry} use
 \(\det(\Delta B)\) and \(\Delta\adj(\Delta B)\) in place of the
 determinant and adjugate. This leaves the quotient unchanged. Choose an
 integer \(H\ge2\) satisfying
@@ -621,9 +916,15 @@ equal to one plus the number of edges.
 
 \subsection{A finite calculation of residue relations}
 
-Write \(\theta=t\,d/dt\), \(Z=z_1\cdots z_q\) and
-\(\Res_z=[z_1^{-1}\cdots z_q^{-1}]\). Thus the constant term in
-\eqref{eq:entry} is the residue of \(U/(ZQ)\). Define
+We need a linear dependence among residues. To obtain enough
+columns for a dependence, we also differentiate with respect to
+the auxiliary variables. Since a derivative in any \(z_j\) has
+zero residue, the difficulty is to keep a nontrivial relation when
+we take residues. Integration by parts will let us do so.
+
+Write \(Z=z_1\cdots z_q\) and \(\Res_z=[z_1^{-1}\cdots z_q^{-1}]\).
+Then the constant term in~\eqref{eq:entry} is the residue of
+\(U/(ZQ)\). Define
 \begin{equation}\label{eq:dimensions}
  \begin{aligned}
  R&=\bigl[4(d+1)(q+1)\bigr]^q,\qquad K=(q+1)R,\\
@@ -641,12 +942,12 @@ the coefficient field extended by \(t\). Its coefficients can be
 chosen from signed minors on at most \(L\) rows.
 \end{lemma}
 \begin{proof}
-For each \(i\) form the columns \(\partial_z^\beta g_i\) for
-\(\beta\in\{0,\ldots,R\}^q\). The total number of differentiations
-in any column is at most \(K\). Clear the common denominator
-\(ZQ^{K+1}\) and use \(z\)-monomials as rows. At order \(j\), with
-numerator \(N\) and denominator \(ZQ^{j+1}\), differentiating in
-\(z_a\) gives the numerator
+The columns of our matrix are indexed by pairs \((i,\beta)\) with
+\(\beta\in\{0,\ldots,R\}^q\). The entry in a \(z\)-monomial row is
+its coefficient in \(ZQ^{K+1}\partial_z^\beta g_i\). This clears
+denominators since the total order in any column is at most \(K\).
+At order \(j\), with numerator \(N\) and denominator \(ZQ^{j+1}\),
+differentiating in \(z_a\) gives the numerator
 \[
  Q\bigl(\partial_{z_a} N-z_a^{-1}N\bigr)
           -(j+1)N\partial_{z_a}Q
@@ -660,12 +961,17 @@ leaves at most \(L\) rows. Since \(K+1\le(q+1)(R+1)\),
 \]
 and the last quantity is the number of columns.
 
-Take a maximal independent column set and one more column, and use
-Cramer's rule on independent rows to get a nonzero relation. If the
-rank is zero use a single column with coefficient one. Divide back by
-the common denominator. Among terms with nonzero coefficient choose
-a multi-index \(\beta\) of least total degree. Multiply the identity
-by \(z^\beta\) and take residues. Formal integration by parts gives
+For a maximal independent set of columns, Cramer's rule on independent
+rows expresses a column outside the set as a combination of those
+inside. Clearing the determinant gives a nonzero relation with signed
+minors as coefficients. At rank zero a single column with coefficient
+one suffices.
+
+After division by the common denominator, taking residues directly
+could annihilate every term. To avoid this, let \(\beta\) have least
+total degree among the indices occurring with nonzero coefficient.
+We multiply by \(z^\beta\) before taking residues. Formal integration
+by parts gives
 \[
  \Res_z\bigl(z^\beta\partial_z^\gamma g_i\bigr)
     =(-1)^{|\gamma|}\Res_z\bigl((\partial_z^\gamma z^\beta)g_i\bigr)
@@ -684,12 +990,14 @@ For rational weights a nonzero discrepancy has a witness of length
 at most \(\Nrat\), where
 \begin{equation}\label{eq:rational}
   V=\bigl[2^H\,4(d+1)(K+1)\bigr]^{K+1},
-  \qquad \Nrat=1+L!\,V^L .
+  \qquad \Nrat=L!\,V^L .
 \end{equation}
 \end{proposition}
 \begin{proof}
-Choose a nonzero entry \(g(t)=F_{ij}(t)\) by Lemma~\ref{lem:gram}.
-Use Lemma~\ref{lem:residue} with \(g_i=\theta^i(U/(ZQ))\).
+For \(f\ne0\), Lemma~\ref{lem:gram} supplies a nonzero entry
+\(g(t)=F_{ij}(t)\). Lemma~\ref{lem:residue} applied to
+\(g_i=\theta^i(U/(ZQ))\) gives a relation whose coefficients are
+signed minors. We first bound their norms.
 The padded numerator of each column has norm at most \(V\).
 Indeed the \(t\)-degree at order \(j\) is at most \(d(j+1)\).
 In the quotient rule the multiplier from differentiating the numerator
@@ -699,26 +1007,26 @@ The total per step is at most \(4(d+1)(K+1)\) times the norm of
 \(Q\). Padding is cheaper, and the initial norm is at most \(2^H\).
 Each signed minor therefore has norm at most \(L!\,V^L\).
 
-The residue commutes with \(\theta\). Collect the minor coefficients
-by powers of \(t\), putting the powers to the left of the operators,
-and cancel their largest common power of \(t\). This yields
+Since residue commutes with \(\theta\), the relation involves just
+\(g,\theta g,\ldots,\theta^R g\). Collecting the minor coefficients
+by powers of \(t\), placing these powers to the left of the operators
+and cancelling their largest common power of \(t\) gives
 \begin{equation}\label{eq:indicial}
    \bigl[P_0(\theta)+tP_1(\theta)+\cdots+t^aP_a(\theta)\bigr]g=0,
                  \qquad P_0\ne0 .
 \end{equation}
 The \(P_i\) are polynomials with integer coefficients in the detector
 entries and the operator argument. If \(s=\ord_t g\), comparison at
-\(t^s\) gives \(P_0(s)=0\). Select a detector monomial with a
-nonzero polynomial coefficient in \(P_0(X)\). Its coefficient is a
-nonzero integer polynomial in \(X\) vanishing at \(s\), with each
-integer coefficient bounded in absolute value by \(L!\,V^L\).
+\(t^s\) gives \(P_0(s)[t^s]g=0\), hence \(P_0(s)=0\). We call
+\(P_0\) the \emph{indicial polynomial}. The coefficient of any detector
+monomial occurring in \(P_0(X)\) is a nonzero integer polynomial in
+\(X\) vanishing at \(s\), with each integer coefficient bounded in
+absolute value by \(L!\,V^L\).
 
-For an integer polynomial of degree \(a'\) with coefficients bounded
-by \(B'\), a root of modulus \(u>1+B'\) is impossible. Its leading
-term has modulus at least \(u^{a'}\), while all lower terms together
-have modulus at most \(B'\sum_{j<a'}u^j<u^{a'}\). This proves
-\(s\le\Nrat\). A nonzero coefficient at \(s\) requires a witness at
-that length.
+If \(s>0\), divide this integer polynomial by its largest power of
+\(X\). Its nonzero constant coefficient is divisible by \(s\).
+This gives \(s\le\Nrat\), also true for \(s=0\).
+A nonzero coefficient at \(s\) requires a witness at that length.
 \end{proof}
 
 For fixed \(c,k\), the graph has polynomial size and \(m,q\) are
@@ -729,25 +1037,28 @@ Consequently \(\log_2\Nrat\) is polynomially bounded.
 
 \section{A weight-independent bound in characteristic zero}\label{sec:uniform}
 
-An equation of order one can have an arbitrarily large integer
-indicial root, as \((\theta-\lambda)t^\lambda=0\) illustrates for
-\(\lambda\in\mathbb N\). We need to use how the equation varies with
-the parameters. We will construct a finite system in which differentiation
-in \(t\) commutes with differentiation along a formal family of weights.
-Its first cyclic relation has constant indicial roots on that family.
-A second issue arises when the entire lowest polynomial vanishes at the
-specified point. We then impose one equation on the family and repeat.
+The rational length bound depends on the heights of the weights.
+Bounding the order of the differential equation alone cannot remove
+this dependence. The equation
+\((\theta-\lambda)t^\lambda=0\) has order one for every
+\(\lambda\in\mathbb N\). To remove the dependence on the weights,
+we let them vary in a formal family. The parameter derivatives
+commute with \(\theta\), and this will force the indicial roots
+of a suitable equation to stay constant.
 
-For example, with parameters \(x,v\), set
-\(g=t(x-v^2)^3+t^4\). One equation is
+There is still a difficulty at exceptional parameter values.
+For example, the series \(g=t(x-v^2)^3+t^4\) satisfies
 \[
     \bigl[(x-v^2)^3(\theta-1)+t^3(\theta-4)\bigr]g=0.
 \]
-On \(x=v^2\) the first term disappears and the order jumps from one
-to four. Twice differentiating the vanishing coefficient in \(x\)
-gives \(6(x-v^2)\), an equation with a nonzero differential. The
-general construction will require a bound on the number of such
-differentiations.
+The indicial root is one throughout \(x\ne v^2\). On \(x=v^2\)
+the entire indicial polynomial vanishes and the order jumps to
+four. The vanishing coefficient itself tells us how to proceed.
+Differentiating \((x-v^2)^3\) twice in \(x\) gives \(6(x-v^2)\),
+whose differential is nonzero there. We can restrict the parameters
+to its zero set and derive a new equation on this smaller family.
+In general we must bound both the size of the equations obtained
+in this way and the number of restrictions.
 
 \subsection{Parameters and the bound}
 
@@ -755,9 +1066,13 @@ Let \(u=(u_1,\ldots,u_n)\) consist of all graph edge weights and
 all detector entries, each given an independent coordinate. In this
 section \(n\) counts parameters. The point \(a\) of interest is in
 the field of the original weights extended by the independent detector
-entries. Fix a scalar entry of~\eqref{eq:entry} nonzero at \(a\).
-Use the symbolic choice in~\eqref{eq:norm} and
-the dimensions in~\eqref{eq:dimensions}. Set
+entries. For \(f\ne0\), Lemma~\ref{lem:gram} supplies a scalar entry
+of~\eqref{eq:entry} nonzero at \(a\). We fix this entry throughout.
+We use the symbolic choice of \(H\) in~\eqref{eq:norm} and the
+dimensions in~\eqref{eq:dimensions}. For a given family, \(J\) bounds
+the number of derivative symbols and \(T\) bounds the operations in
+Lemma~\ref{lem:cost}. The size bound \(S_i\) applies after \(i\)
+restrictions. Explicitly,
 \begin{equation}\label{eq:sizes}
  \begin{aligned}
  J&=(n+2)^{R+1},\\
@@ -774,14 +1089,13 @@ at most \(\Nzero\), where
 \begin{equation}\label{eq:uniform}
  \begin{aligned}
     E&=B_0 S_n,\qquad W=\bigl((n+1)E+1\bigr)^n,\\
-    \Nzero&=1+W!\,(3\cdot 2^E)^W .
+    \Nzero&=W!\,(3\cdot 2^E)^W .
  \end{aligned}
 \end{equation}
 \end{proposition}
 
-We prove the proposition in the rest of this section. All the numbers
-can be fixed from the graph and the alphabet. If edges of zero weight
-are present in a description, one may use the structural counts before
+All these numbers can be fixed from the graph and the alphabet.
+If edges of zero weight occur, one may use the structural counts before
 deleting them as upper bounds, padding with inactive parameters. The
 silent-step argument is applied only after deletion. Writing
 \(a_0=10(n+2)\), the recurrence in~\eqref{eq:sizes} gives
@@ -792,16 +1106,27 @@ silent-step argument is applied only after deletion. Writing
 In particular the iteration uses a fixed power at each step and the
 bound is elementary.
 
+The proof follows the example above. At each step we work on a
+family through \(a\) defined by \(i\) equations with independent
+differentials there. Sections~\ref{sec:family} and~\ref{sec:roots}
+give an indicial polynomial whose roots are constant on the family.
+If the polynomial remains nonzero at \(a\), we can eliminate the
+parameters and bound the order. If it vanishes there, we use the
+size and order estimates of Sections~\ref{sec:cost}
+and~\ref{sec:deformation} to find one more independent equation
+of size at most \(S_{i+1}\) (Section~\ref{sec:cut}). Each time
+we repeat the argument we have one fewer free coordinate.
+
 \subsection{Formal families and commuting operators}\label{sec:family}
 
-At stage \(i\) take integer polynomials \(g_1,\ldots,g_i\) vanishing
-at \(a\), with an invertible Jacobian minor there in \(i\) pivot
-coordinates \(X\). Initially the list is empty. Write \(v\) for the
-remaining \(n-i\) coordinates. Vary these free coordinates by
-independent formal increments at \(a\). Solve \(g_1=\cdots=g_i=0\)
-for the pivot coordinates as formal series with their specified
-constant terms. In every positive total degree the same invertible
-Jacobian minor gives the linear system for the new coefficients.
+At the \(i\)-th iteration the integer polynomials \(g_1,\ldots,g_i\)
+vanish at \(a\) and have an invertible Jacobian minor there in \(i\)
+pivot coordinates \(X\). Initially the list is empty. The remaining
+\(n-i\) coordinates \(v\) vary by independent formal increments at
+\(a\). The equations \(g_1=\cdots=g_i=0\) determine the pivots as
+formal series with their specified constant terms. In every positive
+total degree the same invertible Jacobian minor gives the linear
+system for the new coefficients.
 
 Let \(K_0\) be the field generated over \(\Q\) by all these coordinate
 germs in the fraction field of the formal power series ring. The free
@@ -830,49 +1155,66 @@ The construction uses only the finite relations of
 Lemma~\ref{lem:residue}, linear algebra and differentiation.
 \end{lemma}
 \begin{proof}
-Start with formal symbols for all ordered derivatives of \(f_0\) of
-orders zero through \(R\), writing \(e\) for the undifferentiated
-symbol. There are at most \(J\) symbols. While more than \(R\) remain,
-apply Lemma~\ref{lem:residue} to the derivatives of \(U/(ZQ)\)
-corresponding to \(R+1\) remaining symbols. Take the resulting relation
-on residues and remove one symbol with a nonzero coefficient, retaining
-the relation. It expresses the removed symbol in terms of later ones.
-These relations are independent by the order of removal.
+Finite residue relations bound the dimension, but a finite list of
+them need not capture every identity among derivatives. We first
+construct the operators from the list and then enforce commutation
+without changing the series they represent.
+
+There are at most \(J\) formal symbols for ordered derivatives of
+\(f_0\) of orders zero through \(R\), including \(e\) for \(f_0\)
+itself. While more than \(R\) symbols remain, Lemma~\ref{lem:residue}
+applied to the corresponding derivatives of \(U/(ZQ)\) gives a relation
+on any \(R+1\) of their residues. We record this relation and remove
+a symbol with a nonzero coefficient. Each relation expresses its
+removed symbol in terms of later ones, so the relations are independent.
 
 In the quotient by the recorded relations the symbols span a space of
 dimension at most \(R\). Evaluation in the actual series factors through
 this space, so \(e\) survives. For some \(j<R\) the spans through
 orders \(j\) and \(j+1\) coincide, since the order-zero span already
-has dimension one. Choose a basis of the order-\(j\) span from its
-symbols, including \(e\). On each basis symbol define the operators by
-expressing the corresponding next derivative in this basis. Extend by
-the displayed product rule. Evaluation then intertwines the operators
+has dimension one. We choose a basis of the span through order \(j\)
+from its symbols, including \(e\). The next derivative of each basis
+symbol has an expression in this basis. These expressions and the
+displayed product rule define operators that evaluation intertwines
 with actual differentiation.
 
-These operators might fail to commute because the list of relations
-may be incomplete. Each commutator is \(K_0(t)\)-linear and has image
-in the kernel of evaluation. Span all commutator images on the basis,
-then enlarge this span by applying all the operators to a basis of the
-current span until it stabilizes. The product rule shows this suffices
-for invariance, and there are at most \(R\) strict increases. Every
-vector added still evaluates to zero. Quotient by this invariant
-subspace. The resulting operators commute and \(e\) still maps to
+Since the underlying derivations commute, each commutator of our
+operators is \(K_0(t)\)-linear and has image in the kernel of
+evaluation. Starting with the span of all commutator images on the
+basis, we enlarge it by applying all the operators to a basis of the
+current span until it stabilizes. The product rule ensures invariance
+at that point, and there are at most \(R\) strict increases. Every
+vector added still evaluates to zero. In the quotient by this
+invariant subspace the operators commute and \(e\) still maps to
 \(f_0\ne0\).
 \end{proof}
 
-In the system of Lemma~\ref{lem:system} take the first dependence of
-\(e,\nabla_\theta e,\nabla_\theta^2e,\ldots\) in \(V_0\).
-The vectors preceding the last one in this dependence are independent.
-Represent the coefficients by rational functions in \(u,t\) and
-clear denominators over the integers. Remove the lowest common power
-of \(t\) in \(K_0[t]\), discarding lower coefficients that vanish
-identically on the family. The result is an equation of the form
-\eqref{eq:indicial} for \(f_0\) with \(P_0\ne0\) over \(K_0\). Keep
-the polynomial representatives of its coefficients. The cleared
-equation holds at \(a\) coefficient by coefficient, even if some
-of the denominators used in constructing it vanish there.
+We now extract a scalar equation from the system of
+Lemma~\ref{lem:system}. We use the \emph{first} vector in
+\(e,\nabla_\theta e,\nabla_\theta^2e,\ldots\) that lies in the span
+of its predecessors in \(V_0\). Stopping at the first dependence
+ensures that these predecessors form a basis of the cyclic span
+of \(e\).
+
+We represent the coefficients of the dependence by rational functions
+in \(u,t\), clear denominators over the integers and remove the common
+power of \(t\) in \(K_0[t]\), discarding lower coefficients that vanish
+identically on the family. This gives an equation of the
+form~\eqref{eq:indicial} for \(f_0\) with \(P_0\ne0\) over \(K_0\).
+We retain polynomial representatives of its coefficients. Since the
+coefficients of \(f_0\) are regular at \(a\), the cleared equation
+holds there coefficient by coefficient, even if some denominators
+used in its construction vanish there.
 
 \subsection{Constancy of the indicial roots}\label{sec:roots}
+
+If an exponent \(\lambda\) varies with a parameter, differentiating
+\(t^\lambda\) introduces a factor of \(\log t\). Repeated
+differentiation would then give arbitrarily large logarithmic
+degrees in a single finite-dimensional space. To make this argument
+precise we must account for two complications. Roots can differ by
+integers, and the cyclic span used to obtain the scalar equation
+need not be stable under parameter differentiation.
 
 \begin{lemma}\label{lem:roots}
 Each root of \(P_0\) from the first dependence is algebraic over
@@ -881,58 +1223,63 @@ the order \(s\) of the entry at \(a\) satisfies \(P_0(s)=0\) already
 in \(K_0\).
 \end{lemma}
 \begin{proof}
-Extend \(K_0\) to an algebraic closure \(k_0\). The derivations extend
-uniquely by differentiating minimal polynomials in characteristic zero.
-Their commutators remain zero by uniqueness. Extend \(V_0\) accordingly.
-First choose a root \(\lambda\) for which no \(\lambda+j\), \(j\) a
-positive integer, is a root. Every root is an integer translate of such
-a root because the root set is finite.
+Over an algebraic closure \(k_0\) of \(K_0\), every root of \(P_0\)
+is an integer translate of a root \(\lambda\) for which no
+\(\lambda+j\), \(j\) a positive integer, is a root. This follows from
+finiteness of the root set. The derivations extend uniquely to the
+algebraic extension by differentiation of minimal polynomials in
+characteristic zero. Their commutators remain zero by uniqueness.
+We extend scalars in \(V_0\) accordingly.
 
-Introduce a formal logarithm \(b\) and a basis symbol \(t^\lambda\)
-and consider the space
+For such a \(\lambda\), let \(b\) be a formal logarithm and
+\(t^\lambda\) a basis symbol. We work in the space
 \[
        \mathcal H_\lambda=t^\lambda k_0((t))[b],
        \qquad \theta b=1,\qquad \theta(t^\lambda)=\lambda t^\lambda .
 \]
 The scalar equation~\eqref{eq:indicial} has a solution
 \(t^\lambda(1+O(t))\) in this space. At positive offset \(j\) the
-coefficient is determined by division by \(P_0(\lambda+j)\). Send
+coefficient is determined by division by \(P_0(\lambda+j)\). Mapping
 \(e\) to this solution and its successive iterates to the successive
-\(\theta\)-derivatives. This defines a \(k_0(t)\)-linear map
+\(\theta\)-derivatives defines a \(k_0(t)\)-linear map
 intertwining \(\nabla_\theta\) with \(\theta\) on the cyclic span of
 \(e\). Indeed the vectors before the first dependence form a basis
 there, and the scalar equation enforces the dependence.
 
-\paragraph{Extension to the full system.}
-Suppose the map has been defined on a \(\nabla_\theta\)-stable
-subspace. In the quotient take a new vector and its iterates up to the
-first dependence. Lifting gives a scalar inhomogeneous equation for
-the image of the new vector, with right hand side in
+A parameter derivative need not preserve this cyclic span. We therefore
+extend the map to the whole system, allowing logarithms in the extension.
+Suppose it is already defined on a \(\nabla_\theta\)-stable subspace.
+In the quotient, a new nonzero vector and its iterates have a first
+dependence. Lifting it gives a scalar inhomogeneous equation for the
+image of the new vector, with right-hand side in
 \(\mathcal H_\lambda\). Its operator is nonzero over \(k_0(t)\).
 Clearing denominators and dividing by the common power of \(t\)
 puts it in the form of~\eqref{eq:indicial} with some nonzero lowest
-polynomial \(P\). Begin at a common lower bound for the exponents of
-the right hand side after removing \(t^\lambda\), setting earlier
+polynomial \(P\). After removing \(t^\lambda\) from the right-hand
+side, we start at a lower bound for its exponents and set earlier
 coefficients to zero. At offset \(j\) the equation for a new
 polynomial in \(b\) has operator
 \[
                         P(\lambda+j+d/db).
 \]
-This is onto \(k_0[b]\). Factor out a power of \(d/db\), which can be
-inverted on a prescribed right hand side by repeated integration.
+This operator is onto \(k_0[b]\). We factor out the largest power of
+\(d/db\) dividing it, which we can invert on a prescribed right-hand
+side by repeated integration.
 The remaining operator has nonzero constant term and is invertible on
 each space of bounded-degree polynomials by a finite geometric series.
-The degree needed in \(b\) can increase beyond the preceding bound
+Starting with the degree bound of the right-hand side, we need to
+increase the bound on the degree in \(b\)
 only at a zero of \(P(\lambda+j)\). There are finitely many such
 offsets, and earlier terms differentiated by polynomials in \(\theta\)
 do not increase that degree. Thus the solution lies in
-\(\mathcal H_\lambda\) with a uniform finite logarithmic degree. Extend
-the map by this solution and its derivatives. Finitely many extensions
-give a map \(\phi\) on the full system.
+\(\mathcal H_\lambda\) with a uniform finite logarithmic degree.
+The solution and its derivatives extend the map to the enlarged
+subspace. Finitely many extensions give a nonzero map \(\phi\) on the
+full system.
 
-\paragraph{The space of maps.}
-The space of all such linear \(\theta\)-intertwining maps is finite
-dimensional over \(k_0\). In basis coordinates, after removing
+In fact the space of \emph{all} linear \(\theta\)-intertwining maps
+from this system to \(\mathcal H_\lambda\) is finite-dimensional
+over \(k_0\). In basis coordinates, after removing
 \(t^\lambda\), their images solve one first-order homogeneous system
 over \(k_0((t))(b)\). The \(\theta\)-constants of this field are
 \(k_0\). To see this, expand an element in \(t\) with coefficients
@@ -942,20 +1289,23 @@ excluded by comparing degrees after clearing denominators, and at
 \(j=0\) the coefficient is constant.
 
 Columns solving the same first-order system and independent over its
-constants are independent over the field. Otherwise choose a shortest
-dependence and normalize one coefficient to one. Differentiate and
-subtract the system matrix applied to the relation. This gives a
+constants are independent over the field. Indeed, in a shortest
+dependence we can normalize one coefficient to one. Differentiating
+and subtracting the system matrix applied to the relation gives a
 shorter dependence unless all coefficients are constants. It follows
-that the space of maps has dimension at most \(\dim V_0\).
+that the space of maps has dimension at most \(\dim V_0\). A finite
+basis of maps thus gives a common bound on the logarithmic degrees of
+their values on any fixed basis of \(V_0\).
 
-\paragraph{Differentiating the exponent.}
-For any free partial \(\delta\), extend its action by
+We can now differentiate within this space. For any free partial
+\(\delta\), its action on the formal symbols is given by
 \[
        \delta b=\delta t=0,\qquad
        \delta(t^\lambda)=(\delta\lambda)b\,t^\lambda .
 \]
 This action commutes with \(\theta\), as is seen on the two formal
-symbols. Since \(\nabla_\delta\) commutes with \(\nabla_\theta\),
+symbols. The product rules cancel the derivatives of scalars, and
+\(\nabla_\delta\) commutes with \(\nabla_\theta\). Hence
 \[
     v\longmapsto \delta\bigl(\phi(v)\bigr)-\phi(\nabla_\delta v)
 \]
@@ -967,8 +1317,8 @@ constructed gives maps of strictly increasing degrees, impossible in
 a finite-dimensional space over \(k_0\). Thus every free partial kills
 \(\lambda\), and hence also its integer translates.
 
-\paragraph{Constants and specialization.}
-The field \(K_0\) is algebraic over \(\Q(v)\). In fact any derivation
+To identify the constants, observe that \(K_0\) is algebraic over
+\(\Q(v)\). In fact any derivation
 killing \(v\) must kill the pivots by the invertible Jacobian.
 A transcendental extension would admit a nonzero such derivation by
 differentiating a transcendence basis and extending through the
@@ -978,8 +1328,8 @@ the root, minimality forces them to kill each coefficient. Those
 rational functions belong to \(\Q\). This also proves algebraicity
 when there are no free variables.
 
-Divide \(P_0\) in its polynomial argument by its leading coefficient.
-All the resulting coefficient ratios lie in \(K_0\) and are algebraic
+Finally, making \(P_0\) monic in its polynomial argument gives
+coefficient ratios that lie in \(K_0\) and are algebraic
 over \(\Q\), by the assertion about roots. They are constant in the
 formal increments. Indeed their partials vanish, and the fraction
 field of the power series ring embeds in an iterated Laurent field
@@ -993,11 +1343,17 @@ as claimed.
 
 \subsection{Size of the finite calculations}\label{sec:cost}
 
-Say that an integer polynomial has size at most \(S\) if its total
-degree is at most \(S\) and its coefficient norm at most \(2^S\).
-For an element of \(K_0(t)\) require a quotient of two such polynomials
-in \(u,t\), with denominator nonzero in that field. It suffices to
-bound one choice of representatives.
+If \(P_0\) survives specialization, Lemma~\ref{lem:roots} lets us
+work with its roots on the whole family. If it vanishes, we will
+differentiate one of its coefficients along the family. In either
+case we need bounds on polynomial representatives of \(P_0\) before
+specialization.
+
+An integer polynomial has size at most \(S\) if its total degree is
+at most \(S\) and its coefficient norm at most \(2^S\). An element of
+\(K_0(t)\) has size at most \(S\) if it admits a representation as a
+quotient of two such polynomials in \(u,t\) with denominator nonzero
+in that field.
 
 \begin{lemma}\label{lem:cost}
 If the \(i\) defining equations have size at most \(S_i\), one can
@@ -1013,18 +1369,18 @@ in Section~\ref{sec:rational-function}. For \(S\ge2\), an addition,
 subtraction, multiplication, division by a nonzero element, or ordinary
 partial derivative of representatives of size at most \(S\) produces
 size at most \(4S\). For instance a quotient derivative has numerator
-norm at most \(2S\,2^{2S}\) and degree at most \(2S\). Use ordinary
-partial derivatives and the chain rule for the implicit partials,
-computing the pivot derivatives by Cramer's rule. Multiplication by
+norm at most \(2S\,2^{2S}\) and degree at most \(2S\). The implicit
+partials follow by the chain rule from ordinary partial derivatives
+of the representatives and Cramer's rule for the pivots. Multiplication by
 the common Jacobian determinant gives polynomial vector fields directly
 from these minors.
 
-We give details of the operation count because its independence from
-\(S_i\) is needed when the family changes. Write \(M=M_0\) for this
-count. We count one valid sequence of choices of independent rows and
-columns. Those choices can be fixed in advance for the family under
-consideration. No factorization or reduction modulo the equations is
-needed for the size estimate.
+The family changes after each restriction, so we need an operation
+count independent of \(S_i\). For brevity write \(M=M_0\).
+For a given family it suffices to count the operations along one
+valid sequence of choices of independent rows and columns. We can
+fix those choices in advance. The size estimate requires neither
+factorization nor reduction modulo the defining equations.
 
 \begin{itemize}
 \item Across all derivative symbols there are at most
@@ -1038,7 +1394,7 @@ from \(z\)-differentiation are bounded by \((d+1)(K+1)+1\).
 Even constructing these integers by unit additions, we can allow
 \(20M^3\) scalar operations per pair. These arrays cost at most
 \(M^2\cdot 2M\cdot M^2\cdot20M^3=40M^8\) operations.
-\item Compute the implicit Jacobian minors once. The relation elimination
+\item The implicit Jacobian minors are computed once. The elimination
 has at most \(J\) iterations. Its matrices have at most \(L\) rows and
 \((R+1)^{q+1}\le M^2\) columns. The derivative symbols and their
 basis expressions use at most \(J\) coordinates. For commutators,
@@ -1068,9 +1424,10 @@ by its leading coefficient in \(\xi\), and for the vector fields.
 
 \subsection{A local order bound by deformation}\label{sec:deformation}
 
-To recover a smooth equation from a vanishing coefficient we need
-its order on the family. We prove a version allowing different
-degrees for the defining equations.
+The order of vanishing of a coefficient at the chosen point of the
+family controls how many derivatives we need to obtain an equation
+with nonzero differential. We allow different degree bounds for
+the defining equations.
 
 \begin{lemma}[Order on an implicit curve]\label{lem:curve}
 Over any field let \(f_1,\ldots,f_h\) be polynomials in
@@ -1082,9 +1439,10 @@ at \(w=0\), a nonzero restriction of \(f_1\) has order at most
 \(\prod_{j=1}^h d_j\).
 \end{lemma}
 \begin{proof}
-Write \(s\) for the order, taking \(s>0\) since otherwise the assertion
-is immediate. Over the rational function field in \(\eta\), deform
-the equations to
+Only the case of positive order \(s\) needs proof. We bound \(s\)
+by the dimension of a quotient that is easy to estimate at a second
+parameter value. Over the rational function field in \(\eta\), the
+deformed equations are
 \[
                F_j=(1-\eta)f_j+\eta Y_j^{d_j}\qquad(1\le j\le h).
 \]
@@ -1099,8 +1457,8 @@ modulo the equations. Factoring off a degree-\(a'\) monomial gives
 the reduction for higher degrees by induction.
 
 Conversely \(1,Y_1,\ldots,Y_1^{s-1}\) are independent in the quotient.
-Solve \(F_2=\cdots=F_h=0\) formally in \((\eta,w)\) with \(Y_1=w\)
-using the original invertible Jacobian. Let \(T_1(\eta,w)\) be the
+The original invertible Jacobian lets us solve \(F_2=\cdots=F_h=0\)
+formally in \((\eta,w)\) with \(Y_1=w\). Let \(T_1(\eta,w)\) be the
 value of \(F_1\) there. Its reduction \(T_1(0,w)\) has order \(s\).
 A dependence, after clearing all denominators in the ideal identity
 and making the substitution, gives
@@ -1114,21 +1472,24 @@ at \(\eta=0\) on the left is nonzero. Its degree is below \(s\) and
 it is divisible by a series of order \(s\), a contradiction.
 \end{proof}
 
-Lemma~\ref{lem:quadratic} in Appendix~\ref{app:quadratic} gives the
-quadratic case and its extension to several independent branches.
-We now apply Lemma~\ref{lem:curve} with a common degree bound.
+Lemma~\ref{lem:quadratic} in Appendix~\ref{app:quadratic} treats the
+quadratic case and extends it to several independent branches.
+For the restriction argument we will apply Lemma~\ref{lem:curve}
+with a common degree bound.
 
-\subsection{When the lowest polynomial disappears}\label{sec:cut}
+\subsection{When the indicial polynomial vanishes}\label{sec:cut}
 
 Suppose all coefficients of \(P_0\) in its argument vanish at \(a\).
-Take one such coefficient \(g\) nonzero on the family. Its order
-\(h\) in the formal increments is positive and finite. There must be
-a free coordinate. Restrict the increments to a line on which the
-degree-\(h\) initial form is nonzero, possible over the infinite
-ground field. Translate the pivots to the origin. The resulting
+Since \(P_0\ne0\) over \(K_0\), some coefficient \(g\) is nonzero on
+the family. Its order \(h\) in the formal increments is positive and
+finite, so there is at least one free coordinate. Over the infinite
+ground field we can restrict the increments to a line on which the
+degree-\(h\) initial form is nonzero. This preserves the order \(h\).
+After translating the pivots to the origin, the resulting
 \(i+1\) variables are the line parameter and the \(i\) pivot offsets.
 The constraints still have an invertible pivot Jacobian at zero.
-The constraints and \(g\) have degrees at most \(D_i\), so
+The constraints and \(g\) have degrees at most \(D_i\) by
+Lemma~\ref{lem:cost}, so
 Lemma~\ref{lem:curve} gives
 \[
                          h\le D_i^{\,i+1}.
@@ -1155,22 +1516,23 @@ gives size at most
 \[
               b+D+\left\lceil\log_2((n+1)(b+1))\right\rceil .
 \]
-This follows by summing at most \(n\) products of a field coefficient
+This follows by summing at most \(n\) products of a vector field coefficient
 and a derivative of norm at most \(b2^b\). While
 \(b\le D^{10(n+2)}\), the increment is at most \(D^4\), since
 \(D\ge n+20\) and \(\log_2 D\le D\). Starting at \(D\), even
 \(D^{n+1}\) increments give at most
 \(D+D^{n+5}<D^{10(n+2)}=S_{i+1}\). Induction thus justifies the
-bound at every step. After at most \(n\) cuts some lowest polynomial
+bound at every step. After at most \(n\) cuts some indicial polynomial
 must survive, since with no free variables a nonzero germ is constant.
 
 \subsection{An integer polynomial for the surviving root}
 
 \begin{proof}[Completion of the proof of Proposition~\ref{prop:uniform}]
 On the surviving family with \(i\) pivots \(X\) and free coordinates
-\(v\), let \(s\) be the order at \(a\). By Lemma~\ref{lem:roots},
-\(P_0(u,s)=0\) on the family. We now obtain an integer polynomial for
-\(s\) of bounded norm without estimating the arithmetic of \(a\).
+\(v\), let \(s\) be the order at \(a\). By Lemma~\ref{lem:roots} the
+identity \(P_0(u,s)=0\) holds on the entire family. We can therefore
+eliminate \(X\) by a determinant and then extract a coefficient in
+\(v\), without any estimate on the arithmetic of \(a\).
 
 The \(g_j\) and \(P_0(u,\xi)\) have size at most \(E\). Keeping \(v\)
 and \(\xi\) indeterminate, put
@@ -1192,94 +1554,146 @@ including the variables \(v,\xi,\eta\), whence
                         \norm{D_1}\le W!\,(3\cdot 2^E)^W .
 \]
 
-Multiply the selected matrix by its adjugate and use the column
-indexed by the constant monomial. This expresses \(D_1\) itself in
-the ideal of the deformed polynomials. Over \(K_0\) solve the deformed
-pivot equations in formal series in \(\eta\), starting at the pivot
-germs. The pivot minor is invertible there. Substitution leaves \(D_1\)
-a multiple of the substituted \(P^*\) in \(K_0[\xi][[\eta]]\).
+In the product of the selected matrix with its adjugate, the column
+indexed by the constant monomial expresses \(D_1\) itself in the ideal
+of the deformed polynomials. The pivot minor is invertible at the
+pivot germs, so over \(K_0\) we can solve the deformed pivot equations
+in formal series in \(\eta\) starting at those germs. Substitution
+leaves \(D_1\) a multiple of the substituted \(P^*\) in \(K_0[\xi][[\eta]]\).
 At \(\eta=0\) the latter has nonzero value \(P_0\) as a polynomial
 in \(\xi\). The lowest nonzero \(\eta\)-coefficient of \(D_1\) is
 therefore divisible by \(P_0\) on the family. This coefficient remains
 nonzero in \(K_0[\xi]\) by algebraic independence of \(v\).
 
 It follows that at \(\xi=s\) this coefficient vanishes identically
-in \(v\). Select one nonzero coefficient in \(v\), obtaining an
-integer polynomial in \(\xi\) with root \(s\). Its norm is at most
-\(\norm{D_1}\). The root estimate of Proposition~\ref{prop:rational}
-gives~\eqref{eq:uniform}. If \(i=0\) the matrix has just the one
+in \(v\). Selecting a nonzero coefficient in \(v\) gives an integer
+polynomial in \(\xi\) with root \(s\). Its norm is at most
+\(\norm{D_1}\). The divisibility argument of Proposition~\ref{prop:rational}
+gives \(s\le\Nzero\). If \(i=0\) the matrix has just the one
 constant monomial, so the argument includes that case as well.
+The nonzero entry at index \(s\) requires a word of length \(s\)
+with nonzero discrepancy, proving~\eqref{eq:uniform}.
 \end{proof}
 
-\section{Decision and polynomial space}\label{sec:decision}
+\section{Decision and complexity}\label{sec:decision}
+
+A bound on the shortest witness immediately gives a finite search.
+The space bound requires more care. Even for fixed \(c,k\), we may
+have room to store the length of a witness in binary while the word
+itself is exponentially long. We therefore test all words of a
+given length together. Over the rationals we synchronize two paths
+to sum squares. In positive characteristic we compute the coefficient
+of one detector monomial at a time. For small primes, linear algebra
+also lets us test all lengths at once.
 
 \subsection{Deciding equality}
 
-For a supplied bound \(k\), compute the graph of
-Section~\ref{sec:balances}. Enumerate words from length zero through
-the relevant bound in~\eqref{eq:positive}, \eqref{eq:rational}
-or~\eqref{eq:uniform}, respecting the strict inequality
-in~\eqref{eq:positive}. For each word enumerate paths with at most
-\(C(n+1)\) silent edges, sum the weights of the balanced paths and
-test the result for zero. Lemmas~\ref{lem:paths} and~\ref{lem:silent}
+For a supplied bound \(k\) the algorithm constructs the graph of
+Section~\ref{sec:balances} and enumerates words in order of increasing
+length \(n\), starting at zero. The search covers \(n<p^{b-1}\) in
+characteristic \(p>0\) and \(n\le\Nzero\) in characteristic zero.
+For rational weights one may use \(n\le\Nrat\) instead.
+For each word the algorithm enumerates paths with at most
+\(C(n+1)\) silent edges, sums the weights of the balanced paths and
+tests the result for zero. Lemmas~\ref{lem:paths} and~\ref{lem:silent}
 justify the finite sum. Propositions~\ref{prop:positive},
-\ref{prop:rational} and~\ref{prop:uniform} guarantee that this search
-decides equivalence. In particular the algorithm need not construct a
+\ref{prop:rational} and~\ref{prop:uniform} guarantee equivalence if
+and only if every sum is zero. The algorithm need not construct a
 perfect closure, compute a formal family or select symbolic minors.
 
-The graph counts are elementary even with \(k\) in binary, by the
-explicit state records and the formula for \(m\). The factorials,
-products and powers in the estimates preserve elementary growth,
-and~\eqref{eq:sizes} admits the closed bound given after
-Proposition~\ref{prop:uniform}. This proves the general assertions of
-Theorem~\ref{thm:counters}.
+Even with \(k\) in binary, the state records and the formula for
+\(m\) give elementary bounds on the graph size. The factorials,
+products and powers in the length estimates preserve elementary
+growth, and~\eqref{eq:sizes} admits the closed bound given after
+Proposition~\ref{prop:uniform}.
+
+Effectiveness alone gives no uniform bit bound for field operations.
+For example, we can augment a presentation
+of \(\Q\) by names \(u_x\) denoting one or two according as the
+string \(x\) belongs or does not belong to a fixed decidable language
+outside \(\mathsf{PSPACE}\). Decoding these names before performing
+arithmetic gives an effective field. Yet comparing \(u_x\) with one
+on the empty word alone would decide that language.
+
+For the bit complexity upper bounds we assume explicit input, unit
+updates and fixed \(c,k\). An explicit extension field comes with
+a listed basis over \(\Q\) or \(\mathbb F_p\), coordinates for one
+and the weights, and a multiplication table in that basis. Rationals
+are binary numerator--denominator pairs. In positive characteristic
+the base field elements are residues modulo a supplied prime \(p\),
+encoded in binary unless stated otherwise. We assume the field data
+are valid.
+
+To reduce to the base field, we first delete zero weights and then
+replace each remaining weight by its matrix of multiplication on row
+coordinates. Each state also records a basis index. The initial
+vector represents one before the initial choice, and a final
+projection selects one output coordinate. By matrix multiplication,
+summing over the index paths gives precisely that coordinate of the
+original sum. Every original path has finitely many lifts, all
+with the same input and updates. Each matrix entry is a sum of
+products of input coordinates and structure constants, so both the
+bit length of an entry and the growth in description size are
+polynomial, even for binary rationals. It suffices to test each
+coordinate against zero. Any witness for a coordinate is also a
+witness for the original machines. Section~\ref{sec:parameters}
+uses this same reduction for weights with independent parameters.
 
 \subsection{Testing a whole length over the rationals}\label{sec:space}
 
-Fix \(c,k\) and use binary rational weights. We can store a length
-\(n\le\Nrat\) in polynomial space. To avoid storing a word of that
-length, consider
+In the opening example the discrepancies on \(ab\) and \(ba\)
+canceled. Over the rationals we can prevent this by squaring each
+discrepancy \emph{before} summing over words of the same length.
+We obtain
 \[
                         A_n=\sum_{|w|=n}f(w)^2 .
 \]
 Over \(\Q\), \(A_n=0\) exactly when every discrepancy at length \(n\)
-vanishes. This use of positivity is specific to the space argument.
+vanishes. Expanding \(f(w)^2\) pairs two balanced paths reading \(w\).
+Their silent steps need not occur at the same times, so allowing all
+interleavings would count a pair more than once.
 
-Put \(H_n=C(n+1)\). Use two copies of the balanced graph, storing
-both vertices, both balance vectors, two silent counts bounded by
-\(H_n\), the common number of consumed letters bounded by \(n\), and a
-phase. Restrict each balance entry to \([-H_n-n,H_n+n]\), which
-contains all possible partial sums within the step budgets. Start at
-the two sources in phase one with counts and balances zero. In each
-gap proceed as follows.
-\begin{enumerate}
-\item Only the first copy may take silent edges in phase one. A unit
-edge switches to phase two, where only the second copy may take silent
-edges.
-\item If fewer than \(n\) letters have been read, take a pair of edges
-reading the same letter with the product of their weights, increment
-the letter count and return to phase one.
-\item In the last gap, exit phase two along a unit edge to a common
-terminal vertex only when both copies are at their sinks with zero
-balances. The terminal vertex has a single unit loop.
-\end{enumerate}
-An ordered pair of contributing paths has a unique interleaving here.
+Let \(H_n=C(n+1)\). A vertex of the synchronized graph stores a
+vertex and a balance vector for each copy, two silent counts bounded
+by \(H_n\), a common letter count bounded by \(n\), and a phase.
+The interval \([-H_n-n,H_n+n]\) contains every possible partial balance
+within these budgets. The initial vertex has both copies at their
+sources in phase one with all counts and balances zero.
+
+Each gap has the same order of moves. In phase one only the first
+copy may take silent edges. An edge of weight one switches to phase
+two, where only the second copy may take silent edges. Each silent
+edge retains its weight and increments its own count. If fewer than
+\(n\) letters have been read, the gap ends in phase two with a pair
+of edges reading the same letter, weighted by the product of their
+weights. This increments the common count and restores phase one.
+In the last gap, phase two can end only when both copies are at
+their sinks with zero balances. A unit-weight exit then leads to a
+common terminal vertex with a single unit-weight loop.
+
+Thus each ordered pair has a unique interleaving, even for \(n=0\).
 There are \(n+1\) switches, \(n\) letter pairs, one exit and at most
 \(2H_n\) silent steps. The loop gives each such pair a unique padding
 to length
 \[
                          J_n=2H_n+2(n+1).
 \]
-Scale every edge by \(\Delta^2\), including switches, the exit and the
-loop. In the resulting integer adjacency matrix \(M_n\) the entry of
-\(M_n^{J_n}\) from the initial to the terminal vertex is
-\(\Delta^{2J_n} A_n\).
+Multiplying every edge weight by \(\Delta^2\), including the weights
+of the switches, exit and loop, clears all denominators. For the
+resulting integer adjacency matrix \(M_n\) we have
+\[
+        (M_n^{J_n})_{\mathrm{initial},\mathrm{terminal}}
+              =\Delta^{2J_n} A_n .
+\]
 
 If the original graph has \(e\) edges, the outdegree is at most
 \((e+2)^2\) counting multiplicities. Each scaled weight has absolute
 value at most \(A^2\) with \(A\) from Section~\ref{sec:rational}.
-Choose \(b\ge1\) with \((e+2)^2 A^2<2^b\), and put \(r=bJ_n\).
-The absolute value of the entry is strictly below \(2^r\).
+For the least integer \(b\ge1\) with \((e+2)^2 A^2<2^b\), put
+\(r=bJ_n\). The absolute value of the entry is strictly below
+\(2^r\). Although \(r\) may be exponentially large, its binary
+representation has polynomial length. We can therefore test the
+entry using moduli that fit in polynomial space.
 
 \begin{lemma}[Modular zero test]\label{lem:modular}
 An integer of absolute value less than \(2^r\), \(r\ge1\), is zero
@@ -1299,45 +1713,515 @@ Also \(\binom{2r}{r}=\prod_{j=1}^r(r+j)/j\ge2^r\).
 A nonzero common multiple of the moduli would be too large.
 \end{proof}
 
-\begin{proof}[Completion of the proof of Theorem~\ref{thm:counters}]
-Use one modulus at a time. For an exponent \(j>1\) put
-\(u=\lfloor j/2\rfloor\) and compute
+\begin{proof}[Polynomial space over \(\Q\)]
+Lemma~\ref{lem:modular} lets us test the entry one modulus at a time.
+For \(j>1\) and \(u=\lfloor j/2\rfloor\), the identity
 \[
               (M_n^j)_{ab}=\sum_v (M_n^u)_{av}(M_n^{j-u})_{vb}
 \]
-recursively modulo that modulus. Enumerate the intermediate vertices
-\(v\) in their stored representation. At exponent one enumerate
-individual edges, and use the identity at exponent zero. The recursion
-has depth \(O(\log J_n)\). Every vertex, exponent, modulus and
+gives a recursion of depth \(O(\log J_n)\) for the requested entry.
+We enumerate the intermediate vertices \(v\) in their stored
+representation, evaluating the two factors successively and
+accumulating the sum modulo the chosen
+modulus. At exponent one we enumerate individual edges, and at exponent
+zero we use the identity matrix. Every vertex, exponent, modulus and
 running residue has polynomial bit length, and the scaled edge weights
-can be generated in polynomial space. The same holds for the loop
-indices over lengths and moduli. Lemma~\ref{lem:modular} therefore
-gives a deterministic polynomial-space procedure. The length estimate
-was proved in Section~\ref{sec:rational}. For unambiguous machines use
-rational unit weights before subtraction.
+can be generated in polynomial space. The same holds for the indices
+used to enumerate lengths and moduli. Together with the length
+estimate of Section~\ref{sec:rational}, Lemma~\ref{lem:modular}
+therefore gives a deterministic polynomial-space procedure.
 \end{proof}
 
-\subsection{What if the reversal bound is unspecified?}\label{sec:implicit}
+The same paired graph also explains how to obtain a singly exponential
+length bound over the rationals from language counts. We drop the
+counts and partial balances from the states, test both balances at
+the end and impose one further balance,
+\[
+             2(C+1)(1+\#\{\text{letter pairs}\})
+                         -\#\{\text{steps}\}=0 .
+\]
+An initial offset supplies the constant. This forces exactly \(J_n\)
+steps for \(n\) letters, including the padding, since each balanced
+component already satisfies the silent bound. Each signed balance can
+be stored as two nonnegative coordinates tested for equality, an
+unambiguous linear constraint.
 
-Under the stronger promise that \emph{all} runs from initial
-configurations have a common finite reversal bound, one can find a
-bound. For \(j=0,1,\ldots\) give every transition, including each silent
-one, a letter naming that transition. Use unit weights and track
-directions and reversal counts in the control. Halt and accept just
-when some counter first exceeds \(j\) reversals. The resulting real-time
-prefix checker has supplied bound \(j+1\). A word has a positive
-coefficient precisely if some such prefix spells it. Apply the rational
-zero test until the first empty checker. The all-runs promise guarantees
-termination, with no complexity estimate asserted for this search.
+After scaling by \(\Delta^2\) per step, encode each nonzero integer
+edge weight \(w\) by a block identifying the edge and a binary integer
+in \([0,|w|)\). All blocks have the same length, using a common bit
+width. A finite control compares digits with the bound, records the
+sign of the product and updates the coordinates once per block.
+A separate first symbol supplies the offset. This gives two
+unambiguous Parikh automata, for positive and negative signs, of
+polynomial size and fixed dimension. Their word counts differ by
+\(\Delta^{2J_n}A_n\) at the corresponding encoded length and agree
+outside this progression. Thus the differential bounds for counts
+in~\cite[Proposition~22 and Appendix~H]{bckn} give another route
+to a singly exponential first index over \(\Q\). The direct residue
+proof also supplies the parameter derivatives needed in
+Section~\ref{sec:uniform}.
+
+\subsection{Polynomial space in positive characteristic}\label{sec:finite}
+
+In positive characteristic a sum of squares may vanish even when
+one of the summands is nonzero. We return to the matrix detector.
+After the coordinate reduction it suffices to work over
+\(\mathbb F_p\). For each \(0\le n<p^{b-1}\) we test every entry of
+\([t^n]F\) one monomial at a time. A monomial has total degree
+\(n\) in the \(|\Sigma|D^2\) detector entries. Lemma~\ref{lem:short}
+bounds the number of exponents in its description, while
+Proposition~\ref{prop:positive} bounds the bit length of \(n\).
+Both bounds are polynomial, so we can store the entire exponent
+vector.
+
+For entry \((i,j)\), a walk starts at the source with detector
+index \(i\), zero balances and all counts zero. A silent edge keeps
+the index. On a letter \(a\), the index can change from \(u\) to
+any \(v\), incrementing the count of \((G_a)_{uv}\). Each step
+retains its graph weight. We enforce the prescribed exponent vector
+as upper bounds and the same silent budget \(H_n=C(n+1)\) as before.
+The exit to a terminal with a unit loop requires the sink, index
+\(j\), zero balances and exact exponents. The exit has weight one.
+
+The initial-to-terminal entry at exponent \(n+H_n+1\) is exactly
+the requested coefficient. Each term in a matrix product specifies
+the intermediate indices, and each walk has unique terminal padding.
+The construction includes the empty word. The same powering recursion
+as over \(\Q\), now modulo \(p\), needs polynomial space. The loops
+over entries, vectors and lengths also do, without ever expanding a
+word or storing the coefficient polynomial. Lemma~\ref{lem:alternating}
+and Proposition~\ref{prop:positive} prove correctness.
+
+\subsection{A randomized test for small primes}\label{sec:random}
+
+The preceding test enumerates monomials and lengths. A random
+substitution for the detector entries removes the first enumeration,
+and the section operators of Section~\ref{sec:positive} remove the
+second. For fixed \(c,k\) the running time is polynomial in the input
+length and the \emph{value} of \(p\). The algorithm always accepts
+equal series and rejects unequal series with probability at least
+\(1/2\), giving \(\mathsf{coRP}\) for fixed or unary \(p\).
+
+We first show how to test the specialized series exactly. We then
+bound the probability that specialization hides a discrepancy.
+
+\begin{lemma}[Testing a substitution]\label{lem:substitution}
+Let the graph weights lie in \(\mathbb F_p\) and let \(K'\) be an
+extension of degree \(l\) given by a monic irreducible polynomial.
+For specified matrices \(G_a\) over \(K'\), one can test \(F(t)=0\)
+in time polynomial in the input length, \(p\) and \(l\).
+\end{lemma}
+\begin{proof}
+All steps use exact polynomial arithmetic over \(K'\). After
+substitution there are just \(m+2\) variables \(t,x,y\), counting
+the \(m\) balance variables separately. To compute the determinant
+and cofactors of \(B\) without division by polynomials, write
+\(B=I-L\) and introduce an auxiliary variable \(u\).
+On \(I-uL\), Gaussian elimination without row exchanges works
+modulo \(u^{\ell+1}\) because each pivot has constant term one.
+The determinant has degree at most \(\ell\) in \(u\), and the
+inverse times the determinant gives the adjugate to the same
+precision. Setting \(u=1\) in these recovered polynomials gives the
+desired data. At order \(j\) the entries are sums of products of
+\(j\) entries of \(L\), by the rules for series addition,
+multiplication and inversion of units. Thus the radii are at most
+\(j(C+1)\), so even dense arrays have polynomial size.
+
+For each numerator \(U\), grow the span of Section~\ref{sec:positive}
+by applying the \(p\) sections to basis vectors and adjoining
+independent images. Semilinearity makes this sufficient. The
+dimension is at most \(b\), and the intermediate products
+\(H Q^{p-1}\) use at most the box enlarged by a factor \(p\) in
+each coordinate. Inverse Frobenius is powering by \(p^{l-1}\),
+using \(O(l\log p)\) squarings and multiplications. To evaluate
+\(\CT_{t,z}(H/Q)\), set \(t=0\) and invert \(Q(0,z)\) through
+\(y\)-degree \(C\ell\). Its constant coefficient in \(y\) is one.
+At most \(C\ell\) positive-degree factors can contribute, so the
+\(x\)-radii of the inverse needed are at most \(C\ell^2\).
+The entry vanishes exactly when this functional kills every basis
+vector, by the digit calculation. All dimensions are polynomial,
+and arithmetic modulo the defining polynomial costs polynomial
+time in \(l,\log p\).
+\end{proof}
+
+Suppose the discrepancy is nonzero. For some length \(n<p^{b-1}\)
+the corresponding matrix coefficient has an entry that is a nonzero
+polynomial of total degree \(n\) in the detector entries.
+Over \(K'\) of degree \(l=b+2\), choosing the entries independently
+and uniformly makes this polynomial vanish with probability at most
+\(n/p^l<1/8\).
+
+Indeed, a nonzero polynomial of degree \(n\) vanishes on at most
+this fraction of the grid, by induction on the number of variables.
+For degree \(j\) in the last variable the leading coefficient has
+degree at most \(n-j\), and when it survives there are at most
+\(j\) bad choices for the last variable. Since
+Lemma~\ref{lem:substitution} tests the whole specialized series, the
+algorithm need not know the polynomial or its index.
+
+It remains to construct \(K'\) and sample its elements within a
+fixed time bound. A uniformly chosen monic polynomial of degree
+\(l\) is irreducible with probability at least \(1/(2l)\).
+In the field of \(p^l\) elements
+at most \(\sum_{i=1}^{\lfloor l/2\rfloor}p^i\le p^l/2\) elements
+have smaller degree, since that degree divides \(l\). Each
+monic degree-\(l\) irreducible accounts for \(l\) elements. A monic candidate
+is reducible precisely when it has a nonconstant gcd with
+\(X^{p^i}-X\) for some \(1\le i\le\lfloor l/2\rfloor\), since these
+polynomials contain all irreducibles of degree \(i\). Modular powering
+suffices. Failure in \(6l\) independent attempts has probability at
+most \(e^{-3}\). There are at most
+\(T=6l^2+l|\Sigma|D^2\) prime field coordinates to sample for
+the attempts and the entries. Each trial draws
+\(\lceil\log_2 p\rceil\) bits and discards values at least \(p\).
+After \(\lceil\log_2(8T)\rceil\) trials per coordinate the probability
+of any sampling failure is at most \(1/8\). We accept on either
+kind of failure. These losses and the grid bound sum to less than
+\(1/2\). For several output coordinates we reject if any test rejects.
+One nonzero coordinate suffices, so the success probability does
+not deteriorate.
+
+\begin{proof}[Completion of the upper bounds in Theorem~\ref{thm:counters}]
+For unambiguous machines, unit weights over \(\mathbb F_2\) give
+the language indicators \(g_1,g_2\). Equivalence tests \(g_1-g_2\)
+and inclusion tests \(g_1(1-g_2)\), with pointwise multiplication.
+The intersection machine for \(g_1g_2\) keeps both controls and both
+sets of counters. In each gap it lets the first machine take its
+silent steps, switches once, then lets the second take its silent
+steps. A common letter restarts the gap, and final choices are made
+only after the switch. Each pair has exactly one schedule, including
+in the last gap. The product has at most \(2c\) counters, with the
+same reversal bound in each, and finite success.
+
+The same reasoning allows any fixed ambiguity bound \(a\ge1\).
+For the classical finite automaton case see Stearns and Hunt~\cite{sh}.
+Fix a prime \(p>a\). With unit weights let \(g_i(w)\) count the
+accepting paths modulo \(p\). Then
+\[
+                   g_1(w)\prod_{j=1}^{a}\bigl(j-g_2(w)\bigr)
+\]
+is nonzero precisely on the first language minus the second.
+A constant series \(j\) is realized by a state with initial weight
+\(j\), final weight one and a unit loop for each letter. Disjoint
+sums and the ordered product construction above realize the test
+with at most \((a+1)c\) counters and polynomial size for fixed \(a\).
+All reversal restrictions can be retained on the component paths.
+The small-prime algorithm and the length estimate give inclusion
+and its witness bound. Two inclusions give equivalence with the same
+one-sided guarantee since one failed inclusion suffices.
+\end{proof}
+
+For words in a given bounded expression the possible periods and
+their order are specified in advance. We can mark how often each
+period repeats and dispense with random substitution.
+
+\begin{corollary}[Bounded expressions]\label{cor:bounded}
+For fixed \(c,k,g\) and fixed or unary \(p\), equivalence over
+explicit finite fields of characteristic \(p\), restricted to words
+in \(u_1^*\cdots u_g^*\), is decidable in deterministic polynomial
+time. The nonempty words \(u_i\) are given explicitly. This includes
+unary equivalence. The same conclusion holds for language inclusion
+with any fixed ambiguity bound.
+\end{corollary}
+\begin{proof}
+After the coordinate reduction we use the path construction of
+Lemma~\ref{lem:alternating} in place of the generic matrices. It
+has \(g\) cycles, one forward exit per cycle and no literals. Let
+\(v_i\) mark one edge of cycle \(i\). With the leading silent
+closure and the two endpoints, the coefficient of
+\(t^n v_1^{e_1}\cdots v_g^{e_g}\) is exactly
+\(f(u_1^{e_1}\cdots u_g^{e_g})\) when the length is \(n\), and
+zero otherwise. Each exponent tuple fixes a unique path, even if
+two tuples spell the same word.
+
+The letter matrices have degree at most one in the markers,
+since the exits have weight one. The determinant and numerator
+in~\eqref{eq:entry}, including the endpoint projection, thus have
+degree at most \(\ell\) in each marker. Enlarge the box of
+Section~\ref{sec:positive} by \([0,\ell]^g\).
+Sections now select a digit for \(t\) and for each \(v_i\), and
+zero digits for the balances and \(y\). The same support calculation
+applies. Padding shorter digit strings by leading zeros allows
+every exponent tuple to be read. The final functional takes the
+constant term in the markers as well, by setting them to zero.
+There are \(p^{g+1}\) sections and the dimension grows by a factor
+of \((\ell+1)^g\) at this matrix size. The calculation in
+Lemma~\ref{lem:substitution} is therefore polynomial and uses no
+random choices. For inclusion the same construction applies to
+the difference test above over a fixed prime exceeding the ambiguity.
+\end{proof}
+
+For Parikh automata the issue is multiplicity. To transfer the
+ambiguity bound, each accepting run must have a unique way to
+verify the final vector constraint.
+
+\begin{corollary}[Parikh automata]\label{cor:parikh}
+For fixed dimension and unary vector entries, inclusion and
+equivalence of weakly unambiguous Parikh automata with an
+unambiguous presentation of the final constraint are in
+\(\mathsf{coRP}\). The same holds with any fixed bound on accepting
+runs per word.
+\end{corollary}
+\begin{proof}
+We examine the reverse simulation in the proof
+of~\cite[Proposition~33]{bckn} to keep track of size and multiplicity.
+In the terminology of~\cite[Sections~3.1--3.2]{bckn}, each letter adds a
+vector in \(\mathbb N^d\), and acceptance requires a final state and a total
+in a given disjoint union of sets \(u+\sum_i\mathbb N v_i\), with
+unique multiplicities in each set. Weak unambiguity means at most
+one accepting run per word.
+
+The counter machine first accumulates the vector. At a final state
+it can silently select a component, subtract \(u\), then subtract
+each \(v_i\) repeatedly in a fixed order, finally testing all
+counters for zero. Nonnegative
+vectors ensure that an exact decomposition permits all subtractions.
+Conversely, the terminal zero test forces the decomposition, so
+each accepting run has exactly one completion. Each counter reverses
+at most once. Private unit steps cost polynomial size with the
+given unary entries, including bases and periods. Since the construction
+preserves the exact number of accepting runs, Theorem~\ref{thm:counters}
+applies to either promise. The presentation of the constraint itself
+must still be unambiguous.
+\end{proof}
+
+\subsection{Weights with independent parameters}\label{sec:parameters}
+
+Among the finitely many weights of a machine we can choose a
+transcendence basis for the field they generate over the prime
+field. The remaining weights then lie in a finite extension of a
+rational function field. The next result assumes we are given this
+presentation. Finding it from an arbitrary effective presentation
+is a separate problem.
+
+\begin{corollary}[Rational function fields]\label{cor:parameters}
+For fixed \(c,k\), the singly exponential witness and polynomial-space
+bounds hold for explicit finite extensions of
+\(\Q(X)\) and \(\mathbb F_p(X)\), where \(X\) is an input list of
+independent indeterminates. The same small-prime \(\mathsf{coRP}\)
+bound holds in positive characteristic. The basis data and weights
+are given in coordinates as ratios of sparse polynomials with binary
+exponents, with binary integer or prime field coefficients.
+\end{corollary}
+\begin{proof}
+After removing zero choices by inspecting the input coordinates,
+perform the basis reduction of Section~\ref{sec:decision}. Each scalar
+edge weight is a sum of polynomially many products of a bounded number
+of input ratios. A common denominator \(\Delta\) is obtained by
+multiplying the denominators with repetitions, once for each factor
+occurrence in these expressions. The polynomials \(\Delta\) and
+\(\Delta w_e\) are thus sums of products with polynomially many
+terms and factors in this description. Their degrees are at most
+\(2^{\operatorname{poly}(N)}\), and in characteristic zero the
+logarithms of their nonzero coefficient norms are polynomially
+bounded. Both bounds follow by adding the factor degrees and
+multiplying the factor norms. These estimates need no expansion.
+Keeping a zero matrix entry after the reduction is harmless, since
+even before cancellations there are only finitely many index lifts
+of each successful path.
+
+In characteristic zero, take for \(A\) in~\eqref{eq:norm} the
+computable upper bound on \(\norm{\Delta}+\sum_e\norm{\Delta w_e}\)
+obtained by replacing sums and products by sums and products of
+norms. Count \(X\) among the coefficient variables. Proposition~\ref{prop:rational}
+uses only derivatives in \(t,z\). Extracting a coefficient in \(X\)
+as well as in the detector entries gives the same integer root bound,
+with \(H\) still polynomial. At each candidate length the paired
+matrix entry \(\Delta^{2J_n}A_n\) is a polynomial in \(X\).
+It vanishes precisely when all length-\(n\) discrepancies vanish, since a sum
+of squares of rational functions over \(\Q\) is zero only if each
+is zero, as one sees by clearing denominators and evaluating on the
+integer grid.
+
+Let \(d_X\) be the degree bound obtained by summing input degrees
+within products. The entry has degree at most \(2J_n d_X\), so
+successive univariate interpolation lets us test it on the full
+grid from zero to \(2J_n d_X\) in each variable. We evaluate the
+cleared edge weights throughout, even at zeros of \(\Delta\).
+The absolute value of the entry on the grid is bounded by
+\[
+       \left((e+2)^2 A^2(1+2J_n d_X)^{2d_X}\right)^{J_n},
+\]
+where \(e\) counts graph edges. Its bit length can be exponential,
+but a bound on that bit length has polynomially many bits.
+The modular test of Section~\ref{sec:space} applies point by point,
+using modular powering for the binary exponents.
+
+In positive characteristic put \(L=p^{b-1}\). The detector bound
+over \(\mathbb F_p(X)\) already gives a length \(n<L\) if the series
+is nonzero. We specialize the scalar graph for one output
+coordinate after the basis reduction. The original extension need
+not remain a field upon specialization. For a witness \(w\) of
+length \(n<L\) in this coordinate,
+\[
+             \Delta^{\,1+n+C(n+1)} f(w)
+\]
+is a nonzero polynomial of degree at most
+\(D_X=(1+L+C(L+1))d_X\), divisible by \(\Delta\). At a point where
+this polynomial survives, every denominator is nonzero and the
+specialized series is unequal to zero. Conversely a zero series
+remains zero at all points with nonzero denominators. We keep the
+original graph and budgets throughout. Edges whose weights become
+zero may be left in the graph. Any remaining nonzero path still
+satisfies the original promises.
+
+A field of size greater than \(8(D_X+1)\) suffices, and its degree
+over \(\mathbb F_p\) can be chosen polynomial in \(N\). For the
+polynomial-space algorithm we enumerate monic polynomials until we
+find an irreducible one. We then enumerate all points and apply
+the test of Section~\ref{sec:finite} at each nonsingular point.
+Reducing powers of the generator modulo the defining polynomial
+gives the power basis and its multiplication table. Both enumerations
+and the test use polynomial space.
+
+For small \(p\) we construct the field and sample one point as in
+Section~\ref{sec:random}, including all parameter coordinates in
+the sampling budget. We accept on failure or at a zero of the
+denominator. The probability of a construction or sampling failure
+is at most \(e^{-3}+1/8\), and uniform sampling loses the polynomial
+above with probability at most \(1/8\). At the resulting point we
+run the finite-field test three times independently and reject if
+any run rejects. This adds at most \(1/8\) to the error. The total
+is below \(1/2\), and equal inputs are always accepted.
+\end{proof}
+
+\subsection{When the reversal budget is part of the input}\label{sec:hard}
+
+So far the polynomial-space algorithms have used a fixed reversal
+bound. A binary budget can allow exponentially many reversals even
+on a unary input. The reduction uses this freedom, and we obtain
+matching upper bounds under two separate promises on counter values.
+
+\begin{proposition}[Binary budgets]\label{prop:binary}
+With \(k\) supplied in binary, equivalence is \(\mathsf{PSPACE}\)-hard
+over every field, even against the zero machine for deterministic
+real-time unary machines with two counters and unit weights.
+The deterministic real-time unary unit-weight problem with binary
+\(k\) is \(\mathsf{PSPACE}\)-complete under either of two additional
+promises on all runs. One may supply a binary upper bound on the
+values of two counters, or allow a variable number of counters
+taking values in \(\{0,1\}\).
+\end{proposition}
+\begin{proof}
+We adapt the simulation in~\cite[Theorem~6]{hr}. Assigning a
+distinct prime to each tape cell lets us bound both the number
+of reversals and the counter values in binary. Fix a deterministic
+decider for the complement of any language in \(\mathsf{PSPACE}\).
+On input \(x\) let it use \(s\ge1\) binary tape
+cells for a known polynomial \(s=s(|x|)\), with the head position
+and control state stored in the finite control of the simulation.
+A fixed tape alphabet can be encoded in fixed-size binary blocks.
+The computation halts in at most \(B=|Q|s2^s\) moves, where \(Q\)
+is its state set, since a repeated configuration would loop.
+
+One counter per cell implements this simulation directly. A forced
+initialization writes \(x\) and any boundary symbols in the chosen
+encoding. Each subsequent unary letter reads one cell by a zero
+test and writes its new bit by a unit update. Only the accepting
+halt is final, with no outgoing steps at either halt. Initialization
+and \(B\) give a binary reversal budget of polynomial bit length
+valid on all paths. The machine is equivalent to zero precisely when
+\(x\) belongs to the original language, over any field.
+For the matching upper bound under either promise, two deterministic
+machines can be followed together until their final outputs differ
+or a joint configuration repeats. A missing move or an attempt to
+exceed \(k\) reversals leads to a dead state. This is safe even
+under a promise on successful paths alone, since no continuation
+of an over-budget prefix can accept. Storing the values, directions
+and reversal counts, together with any enforced budget, takes
+polynomial space. The product of the configuration counts has
+polynomial bit length, so a step counter suffices to stop the
+simulation.
+
+To carry out the simulation with two counters, we encode the tape
+by the product of the primes \(p_i\) at positions holding one.
+The second counter serves as scratch space and is zero between moves.
+There are \(s\) distinct primes at most \(2r\) for \(r=16s^2\).
+Indeed,
+the proof of Lemma~\ref{lem:modular} gives
+\(2^r\le\lcm(1,\ldots,2r)\le(2r)^{\pi(2r)}\), where
+\(\pi\) counts primes, and \(s\log_2(2r)\le r\).
+Trial division thus supplies the primes in polynomial time.
+
+To read cell \(i\), drain the product counter in groups of \(p_i\),
+recording a remainder in the control and incrementing the scratch
+counter once per full group. Remainder zero means the old bit was
+one. If it was one, transfer back the quotient unchanged to write
+zero or multiplied by \(p_i\) to write one. If it was zero, restore
+the old number from quotient and remainder, then multiply by \(p_i\)
+if writing one. Multiplication drains one counter while adding
+\(p_i\) units to the other per unit drained, followed by a transfer
+back if necessary. A forced first increment sets the product to
+one, and initialization inserts the required primes by the same
+routine. All loops use zero or positivity tests and private control
+states, consuming one unary letter per unit step or control move.
+The primes and the number of control states are polynomially bounded.
+
+Each counter is at most \((2r)^s\) throughout, since a multiplication
+only inserts a missing prime. All loops terminate, and a deterministic
+halting simulation with \(S\) states therefore takes at most
+\(S((2r)^s+1)^2\) steps. This integer is computable in binary in
+polynomial time and bounds reversals even on unsuccessful prefixes.
+Supplying \((2r)^s\) as the optional value bound proves hardness
+also under the two-counter promise.
+\end{proof}
+
+For comparison, in the three-counter reduction
+of~\cite[Theorem~4 and Corollary~5]{hr} it is the reversal count
+alone that must have polynomial bit length. A nondeterministic
+machine running for at most \(T=2^{\operatorname{poly}(|x|)}\)
+steps on every branch stores the current tape symbol in the
+control of its simulator. Two counters encode the tape on either
+side in a fixed base with the nearest symbol least significant
+and blank digit zero. With a third counter as scratch space, a push
+multiplies by the base and adds a digit, and a pop takes quotient
+and remainder. Each operation uses constantly many monotone sweeps
+regardless of the values. Initialization and all moves therefore
+cost \(O(|x|+T)\) reversals with a fixed effective constant.
+Each legal branch has an encoding using transition names, and
+the deterministic simulator checks those names one letter per
+step. Malformed codes cannot accept. Equivalence to zero now
+expresses absence of an accepting branch, as asserted in the
+introduction. The counter values themselves may have exponentially
+many bits.
+
+The shortest witness can grow exponentially in the number of
+phases even when the reversal budget grows only linearly. Starting
+with one unit, we alternate the two counters for \(j\) phases,
+doubling the contents on each transfer. With a separate constant-size
+control for each phase and acceptance only at
+the end, the sole accepted unary word has length at least \(2^j\)
+with at most \(j\) reversals per counter. Both this example and
+Proposition~\ref{prop:binary} use growing budgets. Neither gives
+such a lower bound for fixed \(c,k\).
+
+\subsection{The role of a supplied reversal bound}\label{sec:implicit}
+
+The graph construction needs \(k\) before the search for a witness
+begins. Can we recover a bound if we know only that one exists?
+The answer depends on which runs the promise covers. Howell and
+Rosier~\cite[Section~3.3]{hr} discuss unknown bounds and the test
+for a violating computation.
+
+Suppose \emph{all} runs from initial configurations have a common
+finite reversal bound. For \(j=0,1,\ldots\) we construct a real-time
+machine that reads a letter naming each transition, including each
+silent one. It uses unit weights, tracks directions and reversal
+counts in the control, and halts and accepts just when some counter
+first exceeds \(j\) reversals. This prefix checker has supplied bound
+\(j+1\). A word has a positive coefficient precisely if some such
+prefix spells it. The first \(j\) for which the rational zero test
+reports an empty checker is a valid bound. The all-runs promise
+guarantees termination, with no complexity estimate for this search.
 
 The promise of an unspecified common bound on successful paths alone
-leads to an undecidable problem. Start with a deterministic two-counter
-program with increment and zero-or-conditional-decrement instructions,
-whose halting problem is undecidable~\cite[Definition~2 and
-Theorem~6]{dudenhefner}. Install its initial counter values from zero
-by a forced sequence of increments. Read one unary letter at each
-step, including initialization, and accept only at halt, with no
-outgoing transitions there. There is at most one successful path over
+leads to an undecidable problem. Halting is undecidable for deterministic
+two-counter programs with increment and zero-or-conditional-decrement
+instructions~\cite[Definition~2 and Theorem~6]{dudenhefner}. We install
+the initial counter values from zero by forced increments. The machine
+reads one unary letter at each step, including initialization, and
+accepts only at halt, with no outgoing transitions there. All weights
+are one. Determinism gives at most one successful path over
 \emph{all} words, so some finite reversal bound on successful paths
 always exists. Equivalence with the zero machine would decide
 nonhalting. This construction supplies neither a value of \(k\) nor
@@ -1345,150 +2229,190 @@ a guarantee on failed runs.
 
 \section{Visibly pushdown automata on a common alphabet}\label{sec:visible}
 
-The input can determine the nesting of a stack even when its height
-has arbitrarily many reversals. Assume a common partition of \(\Sigma\)
-into calls, returns and internal letters. A call pushes one symbol.
-A return pops one symbol or uses a specified bottom transition at
-empty stack. Internals preserve the stack. Only internal moves may be
-silent, and we retain finite success.
+For counters we used a bound on the number of changes of direction.
+A visible stack may change direction arbitrarily often, but the
+input determines the same matching of calls and returns for both
+machines. Once the state records the top
+symbol, a matched factor acts independently of the stack below it.
+We can therefore bound the length needed to span the matrices of
+matched factors, then account separately for the unmatched letters.
+
+Both machines use the same partition of \(\Sigma\) into calls,
+returns and internal letters. A call pushes one symbol. A return
+pops one symbol or, at the empty stack, uses a specified bottom
+transition. Internal moves preserve the stack and are the only
+moves that may be silent. We retain the assumption of finite success.
 
 The control may inspect the top and the final weight may depend on the
-top or on emptiness. Store the current top, including a special bottom
+top or on emptiness. We store the current top, including a special bottom
 value, in the state. A push then saves the old top on the stack, and a
 pop restores it. In this encoding calls and internal moves use the
 state alone, and returns use the popped symbol or the bottom rule.
-Let \(s\) be the number of states after this encoding and disjoint sum.
+Let \(s\ge1\) be the number of states after this encoding and disjoint
+sum, retaining a dummy state if necessary.
 
+A well-matched word preserves the stored top. We therefore group
+states by component machine and stored top, including bottom.
+For group sizes \(s_i\) write \(d_*=\sum_i s_i^2\).
 \begin{theorem}[Visible stacks]\label{thm:visible}
-Over any field, inequivalent machines on this common visibly pushdown
+Over any field, inequivalent machines on a common visibly pushdown
 alphabet have a distinguishing word of length at most
 \[
-                        (2s^2+1)\,3\cdot 2^{s^2}.
+                        (s-1)2^{d_*-1}.
 \]
-The estimate includes words with unmatched calls and returns.
+This includes unmatched calls and returns.
 \end{theorem}
 \begin{proof}
 A silent stretch of length at least \(s\) repeats a state at the same
 stack. On a successful path the intervening cycle could be repeated
-indefinitely, contrary to finite success. If \(E\) is the silent
-matrix, multiply the initial row and each letter-action matrix on
-the right by \(\sum_{j=0}^{s-1}E^j\). This counts each admissible
-silent stretch once, including the leading one.
+indefinitely, contrary to finite success. With \(E\) the silent matrix,
+right multiplication of the initial row and each letter-action matrix
+by \(\sum_{j=0}^{s-1}E^j\) counts each admissible silent stretch once,
+including the leading one.
 
-For a well-matched word the state matrix is independent of the lower
-stack. We use the finite span argument for matched words
-in~\cite[Section~6]{kmoww}, given there for rational weights.
+For a well-matched word no return reaches below the starting height,
+so the state matrix is independent of the lower stack. The span
+argument of~\cite[Section~6]{kmoww} for rational weights carries over
+because the two operations on matched words are bilinear and linear.
 Let \(C_{a,\gamma}\) and \(R_{b,\gamma}\) be the matrices for pushing
 and popping symbol \(\gamma\), including the post-letter closures.
-Start with the span of the identity and the internal letter matrices.
-At each round retain that space and adjoin the span of its pairwise
-products and the images under all maps
+The initial space is spanned by the identity and the internal letter
+matrices. Each round retains the space and adjoins the span of its
+pairwise products and the images under all maps
 \[
               X\longmapsto\sum_\gamma C_{a,\gamma} X R_{b,\gamma}
 \]
-for a call \(a\) and return \(b\). Concatenation is bilinear and each
-displayed map is linear. Consequently each stage is spanned by actual
-well-matched words. At stability the rules for concatenation and
-enclosing a matched word between a call and a return generate all
-well-matched words. Stability occurs within \(s^2\) rounds. Starting
-with length budget one, replacing a budget \(l\) by \(2l+2\) covers
-each round. Hence the span has generators of length at most
-\(3\cdot 2^{s^2}-2\).
+for a call \(a\) and return \(b\). The products concatenate words
+and the displayed maps enclose a word in a matching pair. Thus each
+space is spanned by matrices of actual well-matched words. These
+operations generate every well-matched word. Moreover a matched
+factor leaves the stored top unchanged, so every matrix lies in the
+block diagonal space of dimension \(d_*\). Each strict enlargement
+raises the dimension by at least one. If the initial dimension is
+one, the identity alone suffices at length zero. Otherwise generators
+of length one suffice and at most \(d_*-2\) enlargements remain.
+One round replaces a length budget \(l\) by \(\max(2l,l+2)\).
+Starting at zero gives budgets \(2,4,8,\ldots\), and starting at
+one gives \(3,6,12,\ldots\). In either case the full span has
+generators of length at most \(2^{d_*-1}\).
 
-Match each return greedily to the most recent available call. A word
-ending at bottom is a concatenation of matched words and bottom
-returns. A word ending above bottom has such a prefix, then its first
-surviving call, then a concatenation of matched words and surviving
-calls. A surviving call contributes \(\sum_\gamma C_{a,\gamma}\),
-since its saved symbol is never popped. The state still records the
-current top.
+It remains to account for unmatched letters. Matching each return
+to the most recent available call puts every unmatched return before
+every surviving call. A word ending at bottom is a concatenation of
+matched words and bottom returns. A word ending above bottom has
+such a prefix, then its first surviving call, then a concatenation
+of matched words and surviving calls. A surviving call contributes
+\(\sum_\gamma C_{a,\gamma}\), since its saved symbol is never popped.
+The state still records the current top.
 
-For any finite set of \(s\times s\) matrices, the span of products is
-generated by products of at most \(s^2\) factors. Start at the identity
-and adjoin products with one additional factor on the right until the
-span stabilizes. Apply this separately to the prefix generators
-(matched words and bottom returns) and the suffix generators (matched
-words and surviving calls). Keep the first surviving call separate
-so the nonempty final stack is preserved. The generating concatenations
-all have the required stack behavior. If the initial and final
-functional is nonzero on the original product, it is nonzero on some
-generating product. At most \(2s^2+1\) factors of length at most
-\(3\cdot2^{s^2}\) suffice.
+We can use one set of generators for the whole word. Include the
+short matched matrices, the bottom-return matrices (zero outside
+bottom rows), and the surviving-call sums. Every word acts from
+the initial row as a product of these matrices or a linear
+combination of such products. Conversely a bottom return following
+a surviving call gives zero, since matched factors preserve the top
+group and every call leaves a nonbottom top. Every product with
+nonzero output therefore describes a valid concatenation in the
+stated order, with exactly the indicated matching.
+
+Starting at the initial row after silent closure, adjoin all its
+successive right products by one generator at a time, retaining
+their span. For a nonzero output the starting row is nonzero, and
+once a round adds no dimension the span is invariant. Thus at most
+\(s-1\) factors suffice to span all reachable rows. Some such product
+has nonzero final output and each factor costs at most \(2^{d_*-1}\)
+letters.
 \end{proof}
 
 \section{Linear grammars and unmarked one-turn stacks}\label{sec:linear}
 
-For one turn the input need not specify the stack actions. In particular
-the two machines may turn at different positions. A stack can remember
-the order of an arbitrarily long string, so transferring only a height
-would lose information. Appendix~\ref{app:contexts} gives an explicit
-one-turn language violating the alternating identity used in
-Section~\ref{sec:detectors}.
+Two one-turn machines can read the same word and turn at different
+positions. Without a visible marker, the input need not determine
+either position, so we lose the common matching used in the preceding
+proof. Nor does the height at the turn tell us the order of the
+stack symbols, as the marked palindrome in Appendix~\ref{sec:limits}
+illustrates. We describe a one-turn path by a linear derivation
+and eliminate the unknown series one at a time.
 
-We use a different finite-dimensional argument. The suffix removal,
-pivot and check for a missing derivative equation follow the elimination
-method for unambiguous linear grammars in~\cite{linear}. That argument
-uses parity and bounds a list of possible residual constant terms.
-Over an arbitrary field the list may be infinite. We will bound the
-dimension of the space spanned by the quotients of each coefficient.
+The elimination method for unambiguous linear grammars in~\cite{linear}
+suggests removing a suffix, solving for a pivot and checking the
+derivative equation left out by the substitution. To bound the
+length of a witness over an arbitrary field, we measure the dimension
+of the space spanned by residuals. Even a one-state representation
+can have infinitely many distinct residuals over an infinite field.
+The saving comes from treating the coefficients of a derivative
+equation together. Every occurrence of the inverse pivot after
+substitution uses the same space of quotients.
 
 \begin{theorem}[Linear grammars and one turn]\label{thm:linear}
 Over any field consider two weighted linear grammars with finite
 success, normalized together to \(r\) variables as in
-Section~\ref{sec:grammar}. With \(m=r+1\), unequal series have a
-witness of length strictly below
+Section~\ref{sec:grammar}. Let \(F_0=0,\ F_1=1\) and
+\(F_{j+2}=F_{j+1}+F_j\). Unequal series have a witness of length
+at most
 \[
-                         m(r+1)\,8^r r! .
+                         r F_{2r+1}.
 \]
 The same conclusion holds for one-turn pushdown automata with finite
 success, allowing silent pushes, pops and stays. For \(s\) states
 after the normalization of Section~\ref{sec:stack}, one may take
-\(r=2s^2\). These bounds are singly exponential in a polynomial of the
-description size and give decision procedures over effective fields.
+\(r=2s^2\). The bounds are \(2^{O(r)}\) and give decision procedures
+over effective fields.
 \end{theorem}
 
 \subsection{Ranks of coefficient series}
 
-Use the concatenation product
-\((UV)(w)=\sum_{xy=w}U(x)V(y)\) of word series, with unit \(1\)
+We need two properties of this dimension. It must bound the length
+of a word witnessing a nonzero coefficient series, and it must
+remain under control when we solve for a pivot and substitute it
+in the other equations.
+
+The concatenation product of word series is
+\((UV)(w)=\sum_{xy=w}U(x)V(y)\), with unit \(1\)
 supported at \(\eps\). For a letter \(a\) and word \(v\) put
 \[
               (D_a X)(w)=X(aw),\qquad (R_v X)(w)=X(wv).
 \]
-Write \(D_u X(w)=X(uw)\) for the left quotient by a word and define
-\[
-     \rho(c)=\dim_{\F}\Span\{D_u c:u\in\Sigma^*\}.
-\]
-We use four elementary properties for finite ranks.
+For a word \(u\), the left quotient satisfies \((D_u X)(w)=X(uw)\).
+For a matrix \(B\) of word series, write \(\mathcal V(B)\) for the
+span of the \emph{nonempty} left quotients of its rows, with the
+quotient taken componentwise. Put \(\nu(B)=\dim_{\F}\mathcal V(B)\).
+We treat each row as a single vector of series. In particular,
+all entries of a scalar column share one space. Constant matrices
+have \(\nu=0\). The following three facts will be useful.
+
 \begin{enumerate}
-\item A nonzero \(c\) is nonzero at some length less than \(\rho(c)\).
-The spans of left quotients reached through length \(j\) grow from a
-one-dimensional space until stable. A stable span contains every
-quotient. Evaluation at \(\eps\) is linear.
-\item Neither quotient increases rank. Left quotients stay in the
-original invariant space, and right quotients commute with all left
-quotients.
-\item Both \(\rho(U+V)\) and \(\rho(UV)\) are at most
-\(\rho(U)+\rho(V)\). For the product use
+\item If an entry of \(B\) is nonzero, it is nonzero on some word of
+length at most \(\nu(B)\). For that entry, all left quotients
+including the empty one span dimension at most \(1+\nu(B)\), by
+projection onto its column. The spans reached through successive
+lengths start at dimension one and grow until invariant. Evaluation
+at \(\eps\) detects a nonzero quotient by then.
+\item Right quotients commute with left quotients, so
+\(\nu(R_v B)\le\nu(B)\). Removing columns also cannot increase this
+dimension.
+\item For compatible matrices the product rule is
 \[
-                     D_a(UV)=(D_a U)V+U(\eps)D_a V .
+             D_a(BC)=(D_a B)C+B(\eps)D_a C .
 \]
-The sum of the quotient space of \(U\) multiplied on the right by
-\(V\) and the quotient space of \(V\) is invariant.
-\item If \(c(\eps)\ne0\), the geometric expansion after extracting the
-constant gives a two-sided inverse. It satisfies
-\[
-               D_a(c^{-1})=-c(\eps)^{-1}(D_a c)c^{-1}.
-\]
-By the product rule, the span of \(1\) and all left quotients of \(c\),
-multiplied on the right by \(c^{-1}\), is invariant. Thus
-\(\rho(c^{-1})\le \rho(c)+1\).
+It implies
+\(\mathcal V(BC)\subseteq\mathcal V(B)C+\mathcal V(C)\).
+The right side contains the first derivatives of all rows and is
+invariant under further left quotients.
 \end{enumerate}
-An invariant spanning list with explicit derivative formulas yields a
-matrix representation. Use the derivative coefficients as transitions,
-coordinates of the series as the initial row and the empty values as
-the final column. Conversely an \(l\)-state representation has rank at
-most \(l\), by considering its row after each prefix.
+
+For a scalar series \(q\) with \(q(\eps)\ne0\), the geometric expansion
+after extracting the constant gives a two-sided inverse. The equation
+\(h q=c\) then gives
+\[
+             D_a h=(D_a c-h(\eps)D_a q)q^{-1}.
+\]
+In particular if \(q\) is one entry of a column \(Q\), then
+\(\mathcal V(Q q^{-1})\subseteq\mathcal V(Q)q^{-1}\).
+Indeed, the displayed identity puts all the first derivatives in
+this space, and applying it again with \(c\in\mathcal V(Q)\) proves
+invariance. The bound for the whole column is independent of the
+number of rows.
 
 \subsection{Eliminating a variable in an affine derivative system}
 
@@ -1501,64 +2425,91 @@ empty values and equations
 The coefficients \(b_{aj},A_{aij}\) are fixed series. The equations
 determine \(X\) uniquely by length, since the right side at length
 \(l\) uses only coefficients of the unknowns through length \(l\).
-Consider a finite list of scalar tests of the form
-\(d+\sum_i X_i c_i\). Suppose every individual fixed coefficient,
-including the constant terms of the affine expressions, has rank at
-most \(m\ge1\). Define
+We want to decide whether each of a finite list of scalar tests
+\(d+\sum_i X_i c_i\) vanishes identically. We keep separate bounds
+for the coefficients of the equations and those of the tests.
+Write \(B_a\) for the \((r+1)\times r\) matrix whose row zero is
+\((b_{aj})_j\) and whose row \(i\ge1\) is \((A_{aij})_j\).
+Each test has a column \((d,c_1,\ldots,c_r)^{\mathsf T}\).
+Suppose \(\nu(B_a)\le A\) for each \(a\) and the dimension of each
+test column is at most \(B\), where both bounds are nonnegative
+integers. Define
 \begin{equation}\label{eq:recursion}
  \begin{aligned}
- K(0,m)&=m,\qquad K(r,m)=m+K(r-1,8rm)\quad(r\ge1),\\
- K(r,m)&\le m(r+1)\,8^r r! .
+ K(0,A,B)&=B+1,\\
+ K(r,A,B)&=B+1+K(r-1,A+B,A+2B)\qquad(r\ge1).
  \end{aligned}
 \end{equation}
-Expanding gives \(r+1\) summands, each at most \(m8^r r!\).
 
 \begin{lemma}[Elimination]\label{lem:pivot}
-If every test vanishes at all lengths strictly below \(K(r,m)\),
+If every test vanishes at all lengths strictly below \(K(r,A,B)\),
 then every test vanishes identically.
 \end{lemma}
 \begin{proof}
-Induct on \(r\). If all linear parts are zero, the rank bound on each
-constant term suffices. This includes \(r=0\). Otherwise take a test
-with a nonzero linear part. Choose a shortest word \(v\) for which
-some \(c_i(v)\ne0\) in this test. Then \(|v|\le m-1\). Its right
-quotient gives the expression
+The induction on \(r\) uses a short suffix to obtain an invertible
+coefficient. If all linear parts are zero, the dimension bound on each
+test column suffices. This includes \(r=0\). Otherwise, in a test
+with nonzero linear part, let \(v\) be a shortest word for which
+some \(c_i(v)\ne0\). We have \(|v|\le B\). The right
+quotient of the test by \(v\) is
 \[
  Q(X)=e+\sum_i X_i q_i,\qquad e=R_v d,\qquad q_i=R_v c_i .
 \]
 In fact, in a product evaluated at \(wv\), any cut beyond the end of
 \(w\) leaves fewer than \(|v|\) letters for \(c_i\), and so contributes
-zero. Choose \(p\) with \(q_p(\eps)\ne0\). The equation \(Q=0\)
-specifies the pivot
+zero. For some \(p\) we have \(q_p(\eps)\ne0\), so \(q_p\) is
+invertible. The equation \(Q=0\) specifies the pivot
 \[
               X_p=H(Y)=-\left(e+\sum_{i\ne p}Y_i q_i\right)q_p^{-1}
 \]
 in terms of the remaining coordinates \(Y\). Write \(Z(Y)\) for the
-row obtained by inserting \(H(Y)\) at \(p\). Each coefficient of
-\(H\), including its constant term, has rank at most \(2m+1\le3m\).
+row obtained by inserting \(H(Y)\) at \(p\). The column
+\(q=(e,q_1,\ldots,q_r)^{\mathsf T}\) satisfies \(\nu(q)\le B\).
 
-With the old empty values off \(p\), solve the smaller derivative
-system \(D_aY_j=T_{aj}(Z(Y))\) for \(j\ne p\). Write \(Z=Z(Y)\)
-for this reconstruction and \(z=Z(\eps)\). As tests on \(Y\), take
-all the original tests evaluated at \(Z\). For each letter \(a\)
-include the additional test
+So far we know \(Q(X)=0\) only through a finite length.
+We must check that imposing it exactly is consistent with the
+derivative equation for the discarded variable. Let \(Y\) solve the
+smaller system \(D_aY_j=T_{aj}(Z(Y))\) for \(j\ne p\) with the old
+empty values off \(p\). Write \(Z=Z(Y)\) for the reconstruction and
+\(z=Z(\eps)\). We retain all the original tests evaluated at \(Z\)
+and include for each letter \(a\) the additional test
 \begin{equation}\label{eq:guard}
               D_a e+\sum_j z_jD_a q_j+\sum_j T_{aj}(Z)q_j .
 \end{equation}
-This expression uses the prescribed derivative also in the pivot
-coordinate, where an equation has been removed.
+This expression comes from \(D_a Q(Z)\) by replacing every
+\(D_a Z_j\) with \(T_{aj}(Z)\), even for the pivot \(p\).
 
-In the reduced system and the substituted original tests, each
-coefficient is an old one plus a coefficient of \(H\) times an old
-one. Its rank is at most \(m+(3m+m)=5m\).
-Each coefficient in~\eqref{eq:guard}, including its constant term,
-therefore has rank at most
-\(m+rm+r(5m+m)\le8rm\). All multiplications here keep the
-coefficient series on the right.
+We track the two dimensions separately. Since the rows share the
+same inverse, we can bound the change for a whole matrix at once.
+Substitution transforms a coefficient matrix or test column \(U\)
+into \(\widehat U\) with rows
+\[
+     \widehat U_i=U_i-(q_i q_p^{-1})U_p\qquad(i\ne p),
+     \qquad q_0=e .
+\]
+The product rule and the inverse estimate give
+\[
+  \mathcal V(\widehat U)
+     \subseteq\mathcal V(U)+\mathcal V(q)q_p^{-1}U_p .
+\]
+Thus \(\nu(\widehat B_a)\le A+B\), even when we keep the pivot
+\emph{column} for the test~\eqref{eq:guard}. Deleting it gives the
+smaller derivative system. Each substituted old test has dimension
+at most \(2B\). The new test column is the product of
+\(\widehat B_a\) and \((q_1,\ldots,q_r)^{\mathsf T}\), with
+\(D_a e+\sum_j z_j D_a q_j\) added to row zero. Its space lies in
+\[
+  \mathcal V(\widehat B_a)(q_1,\ldots,q_r)^{\mathsf T}
+        +\mathcal V(q),
+\]
+since the term added already belongs to the second summand.
+This bounds the new test dimension by \(A+2B\). Estimating the
+summands of~\eqref{eq:guard} separately would lose a factor of order
+\(r\) at every elimination.
 
-Set \(k'=K(r-1,8rm)\). From the assumed vanishing below \(m+k'\)
-and \(|v|\le m-1\), the series \(Q(X)\) vanishes through length
-\(k'\). Hence \(X_p\) agrees through \(k'\) with \(H\) applied to
+Let \(k'=K(r-1,A+B,A+2B)\). From the assumed vanishing below
+\(B+1+k'\) and \(|v|\le B\), the series \(Q(X)\) vanishes through
+length \(k'\). Hence \(X_p\) agrees through \(k'\) with \(H\) applied to
 the other coordinates of \(X\), since multiplying by \(q_p^{-1}\)
 cannot lower the order. The smaller solution agrees with those
 other coordinates through \(k'\) as well. Indeed they start with
@@ -1583,31 +2534,44 @@ tests vanish identically.
 
 \subsection{Weighted linear grammars}\label{sec:grammar}
 
-A linear grammar has at most one variable on each right hand side.
-Give every rule a field weight, multiply along a derivation, and sum
-over successful derivations of the word. We assume finite success
-before cancellation. Rename the variables of the two grammars apart
-and use a difference of starts as the output.
+A linear grammar has at most one variable on each right-hand side.
+Its rules have field weights, and the value of a word is the sum
+over successful derivations of the products of their rule weights.
+We assume finite success before cancellation. After renaming the
+variables of the two grammars apart, we take the difference of their
+start series as the output.
 
-Delete zero-weight rules and trim to variables and rules occurring
-in successful derivations. A start with empty language can be represented
-by a zero series. A useful cycle of unit rules \(A\to B\) could be
-iterated in a successful derivation of one word, so the useful unit
-graph is acyclic. Contract unit paths by summing their products,
-including the empty path before each nonunit production. This accounts
-for all path multiplicities.
+There is one obstacle to applying Lemma~\ref{lem:pivot}. A derivation
+can emit arbitrarily many letters on the right before it emits the
+first letter on the left. To obtain the left derivative equations
+we must sum the effects of all such sequences of right emissions.
 
-For clarity, a rule \(A\to a_1\cdots a_l B b_1\cdots b_j\) can be
-split using private variables. Emit the left letters successively,
-then add the right letters from \(b_j\) down to \(b_1\) by rules
-\(V\to V' b_i\), with the last variable \(B\). The reversed order of
-these steps puts the right letters in their original order in the
-yield. A left-emitting step may also carry one right letter. A
-terminal-only string is emitted from the left, ending in an empty
-production. Give the original weight to a single step and all other
-steps weight one. Splitting before unit contraction keeps the number
-of variables and productions polynomial. Acyclic unit sums can be
-computed by finite recursion.
+We first discard zero-weight rules and trim to variables and rules
+occurring in successful derivations. A start with empty language
+may be kept with no rules. A cycle of useful unit rules \(A\to B\)
+would give infinitely many derivations of a single word. Hence
+the useful unit graph is acyclic.
+
+We split long rules before summing unit paths. In a production
+\[
+              A\longrightarrow a_1\cdots a_l B b_1\cdots b_j
+\]
+a chain of private variables emits the left letters in order.
+It then appends the right letters in the order \(b_j,\ldots,b_1\),
+ending at \(B\). Each right step places its letter just inside the
+suffix already produced. A step emitting on the left may also append
+one right letter. For a terminal string the chain emits from the
+left and ends with an empty production. One step carries the
+original weight and the others have weight one.
+
+For each variable \(A\) and each nonunit rule \(B\to\alpha\) of
+weight \(w\), the new rule \(A\to\alpha\) has weight \(w\) times
+the sum of the weights of unit paths from \(A\) to \(B\). This
+includes the empty path when \(A=B\). Reverse topological order
+suffices to compute the sums. Each derivation has a unique partition
+into unit paths followed by nonunit rules, so contraction preserves
+the weighted sum. The numbers of rules and variables stay polynomial
+in the original size.
 
 With \(r\) variables the normalized system in row notation is
 \[
@@ -1623,103 +2587,129 @@ after moving \(XR\) to the left gives
        X(\eps)=b,\qquad D_a X=D_a(bS)+X(T_aS).
 \]
 For the scalar coefficient matrix \(R_a=[a]R\) one has
-\(D_a S=R_a S\). The entries of any one column of \(S\) thus span
-an invariant space of dimension at most \(r\). Each entry of
-\(T_a S\) has all nonempty left quotients in the corresponding
-column space, and the corresponding component of \(D_a(bS)\)
-already belongs to it. Therefore \(m=r+1\) suffices for all
-coefficients, including the scalar linear output.
-Lemma~\ref{lem:pivot} and~\eqref{eq:recursion} give the grammar
-bound of Theorem~\ref{thm:linear}. The normalized equations compute
-each coefficient by length.
+\(D_a S=R_a S\). The rows of \(S\) thus span an invariant space
+of dimension at most \(r\). All nonempty left quotients of the rows
+of \(T_a S\) belong to this space by the product rule and the support
+of \(T_a\). The row \(D_a(bS)\) already lies in it. Hence \(A=r\)
+suffices, while the scalar output weights give \(B=0\).
+
+Starting from \((r,0)\), the update \((A,B)\mapsto(A+B,A+2B)\)
+in~\eqref{eq:recursion} gives
+\((rF_{2j-1},rF_{2j})\) after \(j\ge1\) steps. Consequently
+\[
+       K(r,r,0)=\sum_{j=0}^r (1+rF_{2j})
+               =1+rF_{2r+1},
+\]
+where the sum telescopes by the Fibonacci recurrence.
+Lemma~\ref{lem:pivot} proves the bound. Each word coefficient is
+computable by length from the normalized equations.
 
 \subsection{A one-turn path as a linear derivation}\label{sec:stack}
 
-A one-turn path has a nondecreasing stack height followed by a
-nonincreasing stack height. Either part can be empty. Pushes and
-pops change height by one, and all steps may read a letter or be
-silent. Store the top in the control as in Section~\ref{sec:visible}.
-To allow a final weight at any permitted top or empty status, add a
-private mode that drains the stack. Take the old final weight on
-a silent entry to this mode, then perform forced silent unit-weight
-pops until empty. Only the empty drain accepts. Every old successful
-path has a unique completion, which preserves the turn bound.
-Use \(s\) states after these changes and the disjoint sum.
+Along a one-turn path the stack height is first nondecreasing and
+then nonincreasing. Either part may be empty. Pushes and pops
+change the height by one, and every step may read a letter or be
+silent. The grammar will be linear because no push can follow the
+first pop.
+
+We store the top in the control as in Section~\ref{sec:visible}.
+To allow a final weight at any permitted top or empty status, we add
+a private mode that drains the stack. A silent entry carries the old
+final weight, followed by forced silent unit-weight pops until empty.
+Only the empty drain accepts. Every old successful path has a unique
+completion, which preserves the turn bound. Let \(s\) count the
+states after these changes and the disjoint sum.
 
 Let \(I_0,U_\gamma,D_\gamma\) be the matrices of stays, pushes of
-\(\gamma\) and pops of \(\gamma\), respectively. Keep their elementary
-summands as distinct weighted letters or empty labels. Use two
-\(s\times s\) matrices of variables with linear productions
+\(\gamma\) and pops of \(\gamma\), respectively. We keep their
+elementary summands as distinct weighted letters or empty labels.
+Two \(s\times s\) matrices of variables suffice. Initially the equations
+below specify productions, so no sum over paths between arbitrary
+states is required.
 \[
        X=I+I_0 X+Y,\qquad
        Y=Y I_0+\sum_\gamma U_\gamma X D_\gamma .
 \]
-The interpretation of \(X\) is a one-turn path between the given
-states at the same stack height, never passing below it. Remove a
-leading stay if present. Otherwise the path is empty or begins with
-a push, the latter case represented by \(Y\). In \(Y\), peel off
-trailing stays until the last pop. This pop matches the initial
-push. A return to the starting height followed by a further push
-would require a second turn. The interior is again an \(X\)-path.
+An \(X\)-path joins the given states at the same stack height in
+one turn or less, never passing below that height. It is empty, starts
+with a stay followed by an \(X\)-path, or begins with a push. The last
+case is represented by \(Y\). Removing trailing stays from a \(Y\)-path
+exposes its last pop, which must match the initial push. A return to
+the starting height followed by a further push would require a second
+turn. The interior is again an \(X\)-path.
 Conversely every expansion describes such a path, with the matching
 symbol enforced by \(\gamma\). The decomposition is unique at the
 level of steps, even if some or all labels are empty.
 
 \begin{proof}[Completion of the proof of Theorem~\ref{thm:linear}]
-Use the initial-to-drain entries of \(X\) at bottom, with the
-appropriate initial weights. The productions select exactly the
-one-turn paths, which also suffices if the turn bound is promised
-only on successful paths. Trim before combining alternatives that
-could cancel. These rules already have the required terminal lengths,
-so contraction of unit rules leaves at most \(2s^2\) variables.
-Pad with zero variables if necessary. The grammar result applies,
-and the growth of~\eqref{eq:recursion} with a polynomial number of
-variables is singly exponential. Unit weights on unambiguous inputs
-give the language comparison in both stack models.
+The weighted sum of the initial-to-drain entries of \(X\) at bottom,
+with the appropriate initial weights, is the discrepancy series.
+The productions select exactly the one-turn paths, which also suffices
+if the turn bound is promised only on successful paths. We trim before
+combining alternatives that could cancel. These rules already have the
+required terminal lengths, so contraction of unit rules leaves at
+most \(2s^2\) variables.
+Padding with zero variables if necessary gives \(r=2s^2\).
+The grammar result applies, and the growth of~\eqref{eq:recursion}
+with a polynomial number of variables is singly exponential.
+On unambiguous inputs, unit weights give language equivalence
+in both stack models.
 \end{proof}
 
 \subsection{A limitation of the rank argument}
 
-A branching production may require a product of two independently
-recursive series \(X Y\). Removing a left letter from \(X\) leaves
-\(Y\) among the right coefficients. Even a one-turn series \(Y\)
-can have infinite rank. For the characteristic series of
-\(\{0^j1^j:j\ge0\}\), evaluate the left quotients by \(0^i\) on
-the words \(1^k\). The resulting matrix is the infinite identity.
-A pivot can also introduce a series inverse, so an initial bound
-on the number of recursive factors does not bound the ranks after
-elimination. This argument gives no extension to arbitrary finite
-turn counts with invisible turns or to general unambiguous grammars.
+The linearity assumption enters when we bound the ranks of the
+coefficients. A branching production may require a product of two
+independently recursive series \(X Y\). Removing a left letter
+from \(X\) leaves \(Y\) among the right coefficients, and even a
+one-turn series \(Y\) can have infinite rank. For the characteristic
+series of \(\{0^j1^j:j\ge0\}\), evaluating the left quotients by
+\(0^i\) on the words \(1^k\) gives the infinite identity matrix.
+
+Thus the first elimination may already require a coefficient outside
+the finite-dimensional spaces used here. Closure under series
+inversion also prevents a bound based solely on counting the initial
+recursive factors. The quantitative argument stops at one turn.
+For a different approach to bounded height reversals see~\cite{pwstack}.
 
 \section{Finite verification}\label{sec:checks}
 
-The accompanying program \texttt{verify.py} checks finite instances
-using integers, rational numbers and finite fields. For example, on
-one graph with two balances it computes coefficients both by counting
-distributions of silent increments among gaps and by multiplying
-Laurent polynomials. It compares their squared sums with the entries
-of the synchronized path construction, including reductions modulo
-\(12\) and \(101\). It also checks a noncommuting two-dimensional
+A path counted twice can be hard to detect after cancellation.
+The counter and stack constructions preserve multiplicities before
+cancellation, so on finite examples we can compare two independent
+counts. The accompanying program \texttt{verify.py} makes these
+comparisons over the integers, the rationals and finite fields.
+
+For example, on a graph with two balances the program computes the
+same coefficients in two ways. It counts distributions of silent
+increments among gaps and independently multiplies Laurent
+polynomials. It compares the sums of squares with the entries of
+the synchronized path construction, including reductions modulo
+\(12\) and \(101\), and checks a noncommuting two-dimensional
 substitution in~\eqref{eq:entry}.
 
-Other checks cover flag and transfer histories, coefficient rows,
+Other examples cover flag and transfer histories, coefficient rows,
 alternation, factor graphs, sections, residue identities, commuting
-derivatives and both deformation calculations. For the stack arguments
-the program compares direct paths with visible summaries, tests the
-pivot identities in several characteristics and counts decompositions
-of one-turn paths before any silent labels are erased. The program
-also checks finite instances of the dimension obstructions below and
-the arithmetic inequalities used in the bounds. The general identities,
-termination arguments and complexity estimates rest on the proofs
-above.
+derivatives and both deformation calculations. For stacks the program
+compares direct paths with visible summaries, tests the pivot identities
+in several characteristics and counts one-turn decompositions before
+erasing silent labels. The arithmetic checks include looser estimates
+obtained by counting individual coefficients or subsets of factors.
+They do not certify the dimension bounds, the randomized algorithm or
+the reductions. All general results rely on the proofs above.
 
 \appendix
 \section{Word contexts modulo a common suffix space}\label{app:contexts}
 
-This appendix isolates the dimension argument that works with one
-counter and explains the different choice in
-Section~\ref{sec:detectors}. All dimensions here are over the ground
-field \(\F\). For any word series \(f\), let
+In Section~\ref{sec:detectors} we found periodic pieces of a witness
+by studying matrices over a commutative ring. Could we find the same
+kind of decomposition by counting independent word contexts over
+the ground field \(\F\) alone? For one unrestricted counter we can
+account for the effect of zero tests by taking all rows modulo a
+common space of suffix functions. With two counters, even one
+reversal per counter suffices to defeat this argument.
+
+For any word series \(f\), let
 \[
  M_v(x,y)=f(xvy)\qquad(x,y\in\Sigma^*).
 \]
@@ -1732,6 +2722,12 @@ when every row of the combined matrix belongs to the same \(U\). Put
 \]
 
 \subsection{A criterion for short periods}
+
+A dependence modulo the suffix space lets us replace a factor by a
+linear combination of earlier words up to an error in that space.
+For the first witness, the dimension of this common space will
+bound the number of occurrences of factors that require such a
+replacement.
 
 \begin{lemma}[Common suffix space]\label{lem:context}
 Let \(L\ge1\), \(\dim U\le H\) and \(d_L(f;U)<L(L+1)/2\).
@@ -1746,8 +2742,10 @@ where \(J=(H+1)L\), \(\sum_i|u_i|\le J\) and
 is allowed.
 \end{lemma}
 \begin{proof}
-Scan all words through length \(L\) in the stated order, retaining
-a word if its family adds a dimension. For some \(1\le l\le L\)
+The dimension bound gives a short list of allowed factors, and
+minimality of the witness limits how often it can depart from the
+list. We scan all words through length \(L\) in the stated order,
+retaining a word if its family adds a dimension. For some \(1\le l\le L\)
 there are at most \(l\) retained words of length \(l\), by the
 dimension hypothesis. Call these length-\(l\) words allowed. For a
 disallowed \(v\) of that length there is a relation
@@ -1767,9 +2765,9 @@ word gives an earlier word in this context. For \(j>i\) even
 The matrix is triangular and nonsingular. Its rows come from \(U\),
 so there are at most \(H\) occurrences.
 
-Take the leftmost disallowed factor in the remaining suffix repeatedly,
-setting aside each such whole block as \(l\) fixed letters in its
-original position. Each of at most \(H+1\) intervening pieces contains
+We now set aside the leftmost disallowed factor as \(l\) fixed
+letters in its original position and repeat on the suffix following
+it. Each of at most \(H+1\) intervening pieces contains
 only allowed length-\(l\) factors. Lemma~\ref{lem:factors} gives total
 period length at most \((H+1)l\), with every period of length at most
 \(l\). Including the removed blocks, the literal length is at most
@@ -1778,10 +2776,10 @@ period length at most \((H+1)l\), with every period of length at most
 
 \subsection{One unrestricted counter}
 
-We give the precise quotient estimate for a single work counter, here
-without a reversal restriction. Use the one-way model of
-Section~\ref{sec:intro} with \(p\ge1\) states in the disjoint sum.
-In this appendix \(p\) denotes a state count.
+Far from zero, a single counter behaves like an unrestricted integer
+balance. We separate this behavior from the correction at zero in the
+one-way model of Section~\ref{sec:intro}, now without a reversal
+restriction. Here \(p\ge1\) counts the states in the disjoint sum.
 
 \begin{lemma}[One-counter quotient]\label{lem:quotient}
 Set \(b=1\) in real time and \(b=p\) when silent steps are allowed.
@@ -1790,15 +2788,16 @@ For every \(L\ge1\) there exists a suffix space \(U\) such that
          \dim U\le p(2bL+1),\qquad
          d_L(f;U)\le p^2(2bL+1).
 \]
-In particular for \(L=4bp^2+2\) the hypothesis of
+In particular for \(L=4bp^2\) the hypothesis of
 Lemma~\ref{lem:context} holds with \(H=p(2bL+1)\).
 \end{lemma}
 \begin{proof}
-Represent a distribution after a prefix by a row
+In real time a block of length \(L\) can reach zero only from
+heights at most \(L\). The distribution after a prefix is a row
 \(P(z)=\sum_{j\ge0}P_j z^j\), with the exponent denoting height.
 Let \(A_a(z)\) be the transition matrix for a positive counter and
 \(Z_a(z)\) the matrix for a zero counter, marking a displacement \(e\)
-by \(z^e\). Write \(B_a=Z_a-A_a\). In real time a step acts by
+by \(z^e\). With \(B_a=Z_a-A_a\), a step acts by
 \[
                         P\longmapsto PA_a+P_0B_a .
 \]
@@ -1814,15 +2813,17 @@ on all suffixes gives a common space of dimension at most \(p(L+1)\).
 All symbol relations hold modulo this space, proving the real-time
 bounds.
 
-\paragraph{Silent steps.}
-Mark each silent edge by \(t\). For a complete word \(w\) the resulting
-series \(f_t(w)\) is a polynomial by finite success, with
-\(f_1(w)=f(w)\). Intermediate distributions can have infinitely many
-terms in \(t\), but at each fixed silent count only finitely many
-heights occur. We never specialize these distributions at \(t=1\).
+Silent steps change the argument because an arbitrarily long
+descent may follow a single letter. To recover a finite range of
+exponents we mark each silent edge by \(t\) and clear a common
+denominator. For a complete word \(w\), finite success makes
+\(f_t(w)\) a polynomial with \(f_1(w)=f(w)\). An intermediate
+distribution can have infinitely many terms in \(t\), although
+only finitely many heights occur at any fixed silent count. We
+never specialize these distributions at \(t=1\).
 
-Sum the leading silent stretch and take each subsequent letter with
-its following silent stretch. If \(P\) precedes such a letter and
+We sum the leading silent stretch and group each subsequent letter
+with its following silent stretch. If \(P\) precedes such a letter and
 \(Q\) follows its stretch, separating the last silent move gives
 \[
           Q=PA_a+P_0B_a+t(QA_\eps+Q_0 B_\eps).
@@ -1846,15 +2847,17 @@ old error by \(G_a\) and adds \(D^j\) times the new correction.
 Finally pad by \(D^{L-j}\) to obtain the same multiplier for every
 block length.
 
-\paragraph{Relations at \(t=1\).}
-Flatten the symbols \(S_v\) into columns indexed by a pair of states
-and a \(z\)-exponent. Their rank \(r\) over \(\F(t)\) is at most
-\(p^2(2pL+1)\). Among the nonzero minors of order \(r\) choose one
-of least vanishing order at \(t=1\). Express each nonpivot column
-in the selected columns using the selected rows. The coefficients
-are regular at one by Cramer's rule, as each nonzero numerator is
-another such minor up to sign. The relations hold in all rows by
-rank. Denote them by \(c_j(t)\), normalized to have the identity
+We must choose relations that remain independent when we set
+\(t=1\). For each \(v\), the coefficients of \(S_v\) form a column
+indexed by a pair of states and a \(z\)-exponent. The rank \(r\)
+of these columns over \(\F(t)\) is at most \(p^2(2pL+1)\).
+Among the nonzero minors of order \(r\) we choose one of least
+vanishing order at \(t=1\). Using the selected rows, we express
+each nonpivot column in terms of the selected columns. The
+coefficients are regular at one by Cramer's rule, since each
+nonzero numerator is another such minor up to sign. The relations
+hold in all rows by rank.
+Denote them by \(c_j(t)\), normalized to have the identity
 matrix on nonpivot coordinates. They stay independent at one. If
 the rank is zero, take coordinate vectors instead.
 
@@ -1884,19 +2887,17 @@ infinitely many prefixes and suffixes. The independent \(c_j(1)\)
 annihilate the families modulo \(U\), giving \(d_L(f;U)\le r\).
 Finally for the indicated \(L\),
 \[
-                L(L+1)/2-p^2(2bL+1)=3L/2-p^2>0 .
+                L(L+1)/2-p^2(2bL+1)=L/2-p^2>0 .
 \]
 This proves the threshold assertion.
 \end{proof}
 
 \subsection{Two counters and ordered stack contents}\label{sec:limits}
 
-The common space in Lemma~\ref{lem:context} is essential for its
-triangular-matrix argument. We give two examples in which no
-finite-dimensional choice of this space meets its threshold.
-
-\paragraph{Two counters.}
-Take the characteristic series of the language
+The triangular argument of Lemma~\ref{lem:context} needs a single
+finite-dimensional space for all prefixes. A second counter makes it
+possible to turn each pair of middle-word counts into a different
+forced suffix. Consider the characteristic series of
 \[
  \bigl\{v\#0^{|v|_0}1^{|v|_1}:v\in\{0,1\}^*\bigr\},
 \]
@@ -1919,11 +2920,11 @@ all lie in the restriction of a finite-dimensional \(U\). Thus
 for every such \(U\). Enlarging the common suffix space by any finite
 amount cannot restore the threshold.
 
-\paragraph{A marked palindrome.}
-A deterministic one-turn stack accepts
+Remembering order makes the obstruction exponential. A deterministic
+one-turn stack accepts the marked palindromes
 \(\{v\#v^{\rev}:v\in\{0,1\}^*\}\), where \(v^{\rev}\) reverses
-\(v\). Use the same prefixes \(x_r\) and all binary middle words
-\(u\) of length at most \(L\). The forced suffix starting with the
+\(v\). With the same prefixes \(x_r\) and all binary middle words
+\(u\) of length at most \(L\), the forced suffix starting with the
 marker is now
 \[
                           \#u^{\rev}0^{r(L+1)} .
@@ -1932,22 +2933,27 @@ Its length determines \(r\) and \(|u|\), after which its initial
 letters determine \(u\). The point-mass argument gives
 \(d_L(f;U)\ge 2^{L+1}-1\) over every field.
 
-In fact this series admits no representation by fixed-size products
-over a commutative coefficient ring followed by a linear functional
-depending only on total length, as in~\eqref{eq:word}. For a proposed
-size \(P\), choose \(P^2+1\) distinct binary blocks of a common
-positive length. Fix their order and append the marker followed by
-the reverse of that concatenation. In the alternating sum over block
-permutations precisely the identity contributes, with value one.
-All lengths agree, whereas the matrix-unit argument of
-Lemma~\ref{lem:alternating} forces zero. This rules out the
-representation. Theorem~\ref{thm:linear} still gives a length bound
-by a different argument.
+The marked palindromes also rule out the representation
+in~\eqref{eq:word} by fixed-size matrix products over a commutative
+coefficient ring followed by a linear functional depending only
+on total length. For a proposed size \(P\ge1\), consider \(2P\)
+distinct binary blocks of a common positive length. Concatenate
+them in a fixed order and append the marker followed by the reverse
+of that concatenation. Now permute only the blocks before the marker.
+In the alternating sum, precisely the identity contributes, with
+value one. All lengths agree, so the alternating identity proved
+in Lemma~\ref{lem:short} forces the same sum to be zero.
+Theorem~\ref{thm:linear} obtains a length bound by a different
+argument.
 
 \section{Order on independent quadratic branches}\label{app:quadratic}
 
-The curve argument in Section~\ref{sec:deformation} has a useful
-sharper form when the defining equations are quadratic.
+Lemma~\ref{lem:curve} bounds the order on a single implicit curve
+by a product of degrees. For several independent quadratic branches,
+an estimate on each monomial separately would not tell us how far
+cancellation can raise the order of their sum. We choose a basis
+with distinct orders on each branch. Independence of the parameters
+then keeps the leading monomials of distinct basis products apart.
 
 \begin{lemma}[Quadratic branches]\label{lem:quadratic}
 Let \(z\) be a commuting variable and \(y\) the zero-constant solution
@@ -1958,9 +2964,10 @@ in \(h\ge1\) coordinates of
 over any field, with \(b\) a constant vector and \(B\) bilinear.
 If \(P\) has degree at most \(m\ge1\) and \(P(y)\ne0\), then
 \(\ord_z P(y)\le 2^{h-1}m\).
-On several such branches in distinct variables with \(h\) coordinates
-each, a polynomial of total degree at most \(M\) with nonzero
-evaluation has order at most \(2^{h-1}M\) in total degree.
+On several such branches with independent parameters and \(h\)
+coordinates each, a polynomial of total degree at most \(M\) in
+the branch coordinates alone, with nonzero evaluation, has order
+at most \(2^{h-1}M\) in total degree.
 \end{lemma}
 \begin{proof}
 The coefficients of \(y\) are determined successively by degree.
@@ -1989,20 +2996,76 @@ leading degree therefore retain their leading monomials in the sum.
 This proves the bound.
 \end{proof}
 
-\begin{thebibliography}{9}
+The factor \(2^{h-1}\) is sharp. On the branch \(y_1=z\) and
+\(y_i=y_{i-1}^2\) for \(2\le i\le h\), the monomial \(y_h^m\)
+has order exactly \(2^{h-1}m\).
+
+\section*{Formalization}
+{\emergencystretch=3em
+The title date is the date of first release; the expanded complexity
+results and accompanying Lean~4.35.0 formalization archive
+(\texttt{field-\allowbreak weighted-\allowbreak reversal-\allowbreak
+bounded-\allowbreak multicounter-\allowbreak equivalence-\allowbreak
+lean4.tar.gz}) were added on January~1, 2027. The archive formalizes
+the twenty-seven numbered results of this manuscript
+(Theorems~\ref{thm:counters}, \ref{thm:visible}, and~\ref{thm:linear},
+Propositions~\ref{prop:positive}, \ref{prop:rational},
+\ref{prop:uniform}, and~\ref{prop:binary},
+Corollaries~\ref{cor:bounded}, \ref{cor:parikh},
+and~\ref{cor:parameters}, and the seventeen numbered lemmas), including
+\texttt{Weighted.BitModel.counters} for Theorem~\ref{thm:counters},
+\texttt{Weighted.BitModel.parameters} for
+Corollary~\ref{cor:parameters}, and \texttt{BlockInput.equivalence} and
+\texttt{BlockInput.inclusion} for Corollary~\ref{cor:bounded}, which
+accept any listed finite-field basis over \(\F_p\) and its
+multiplication table via \texttt{Scalars}. The formal complexity
+statements are proved in explicit first-order bit-time and stack-space
+cost models (note that for fixed or unary characteristic \(p\), internal
+unary and binary residue representations of polynomials over \(\F_p\)
+are polynomially equivalent; the library does not separately formalize a
+universal Turing-machine simulation of its instruction sets). All
+formal proofs depend only on Lean's standard axioms (\texttt{propext},
+\texttt{Classical.choice}, \texttt{Quot.sound}) and are independently
+verified by \texttt{leanchecker} and \nolinkurl{nanoda_bin}. The
+companion script \texttt{verify.py} (13 exact finite checks) is
+independent of Lean. Because the Lean archive uses a flat top-level
+layout, it should be unpacked into a dedicated subdirectory (such as
+\texttt{lean4/}) and checked offline with \texttt{python3 -IB audit.py}
+and \texttt{python3 -IBO audit.py} as documented in the repository
+\texttt{README.md}.
+\par}
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{ab}
+Boris Adamczewski and Jason P. Bell.
+\newblock Diagonalization and rationalization of algebraic Laurent series.
+\newblock \href{https://arxiv.org/abs/1205.4090}{arXiv:1205.4090}, 2012.
+
+\bibitem{abc}
+Boris Adamczewski, Alin Bostan and Xavier Caruso.
+\newblock Diagonals and algebraicity modulo \(p\): a sharper degree bound.
+\newblock \href{https://arxiv.org/abs/2601.14920}{arXiv:2601.14920}, 2026.
 
 \bibitem{bcnsw}
 Nikhil Balaji, Lorenzo Clemente, Klara Nosan, Mahsa Shirmohammadi and
 James Worrell.
-\newblock On the equivalence problem for unambiguous and weighted
-one-turn pushdown automata.
-\newblock \href{https://arxiv.org/abs/2304.14145}{arXiv:2304.14145}, 2023.
+\newblock Multiplicity problems on algebraic series and context-free grammars.
+\newblock In \href{https://doi.org/10.1109/LICS56636.2023.10175707}{\emph{LICS 2023}}, pp.~1--12.
+\newblock Full version \href{https://arxiv.org/abs/2304.14145}{arXiv:2304.14145}.
 
 \bibitem{bgkmpz}
-Pascal Baumann, Moses Ganardi, Rupak Majumdar, Ramanathan S. Thinniyam
-and Georg Zetzsche.
-\newblock Context-bounded verification of context-free specifications.
-\newblock \href{https://arxiv.org/abs/2301.10198}{arXiv:2301.10198}, 2023.
+Pascal Baumann, Flavio D'Alessandro, Moses Ganardi, Oscar Ibarra,
+Ian McQuillan, Lia Sch\"utze and Georg Zetzsche.
+\newblock Unboundedness problems for machines with reversal-bounded counters.
+\newblock In \href{https://doi.org/10.1007/978-3-031-30829-1_12}{\emph{FoSSaCS 2023}}, pp.~240--264.
+\newblock Full version \href{https://arxiv.org/abs/2301.10198}{arXiv:2301.10198}.
+
+\bibitem{height}
+Alexei Belov and Mikhail Kharitonov.
+\newblock Subexponential estimations in Shirshov's height theorem.
+\newblock \href{https://arxiv.org/abs/1207.2987}{arXiv:1207.2987}, 2012.
 
 \bibitem{bckn}
 Alin Bostan, Arnaud Carayol, Florent Koechlin and Cyril Nicaud.
@@ -2016,6 +3079,19 @@ Andrej Dudenhefner.
 \newblock Certified decision procedures for two-counter machines.
 \newblock In \emph{FSCD 2022}, LIPIcs 228,
 \href{https://doi.org/10.4230/LIPIcs.FSCD.2022.16}{Article 16}, 2022.
+
+\bibitem{hk}
+Tero Harju and Juhani Karhum\"aki.
+\newblock The equivalence problem of multitape finite automata.
+\newblock \href{https://doi.org/10.1016/0304-3975(91)90356-7}{\emph{Theoretical
+Computer Science} 78(2), 347--355}, 1991.
+
+\bibitem{hr}
+Rodney R. Howell and Louis E. Rosier.
+\newblock An analysis of the nonemptiness problem for classes of
+reversal-bounded multicounter machines.
+\newblock \href{https://doi.org/10.1016/0022-0000(87)90005-5}{\emph{Journal
+of Computer and System Sciences} 34(1), 55--74}, 1987.
 
 \bibitem{kmoww}
 Stefan Kiefer, Andrzej S. Murawski, Jo\"el Ouaknine, Bj\"orn Wachter
@@ -2031,6 +3107,21 @@ Vladislav Makarov.
 not been solved back in 1966?
 \newblock \href{https://arxiv.org/abs/2212.03786}{arXiv:2212.03786}, 2022.
 
+\bibitem{pwone}
+Qian Peng and Peiwei Wu.
+\newblock \href{https://doi.org/10.5281/zenodo.25850847}{Equivalence of weighted one-counter automata}.
+\newblock Preprint, 2026.
+
+\bibitem{pwstack}
+Qian Peng and Peiwei Wu.
+\newblock \href{https://github.com/zxcipo753/weighted-pushdown-automata-three-four-reversals-equivalence}{Equivalence of weighted pushdown automata with bounded height reversals}.
+\newblock Preprint, 2026.
+
+\bibitem{rosset}
+Shmuel Rosset.
+\newblock \href{https://doi.org/10.1007/BF02756797}{A new proof of the Amitsur--Levitski identity}.
+\newblock \emph{Israel Journal of Mathematics} 23, 187--188, 1976.
+
 \bibitem{linear}
 Spacedust9016.
 \newblock \href{https://github.com/Spacedust9016/CFG1/blob/c5060ed7357eda61371710ffafb101ed766a65a8/docs/LINEAR.md}
@@ -2039,15 +3130,18 @@ Spacedust9016.
 commit \texttt{c5060ed7} (December 29, 2026), mathematical notes and
 accompanying code on linear elimination and residual bounds.
 
-\end{thebibliography}
+\bibitem{sh}
+R.~E. Stearns and H.~B. Hunt III.
+\newblock On the equivalence and containment problems for unambiguous
+regular expressions, regular grammars and finite automata.
+\newblock \href{https://doi.org/10.1137/0214044}{\emph{SIAM Journal on Computing}
+14, 598--611}, 1985.
 
-\section*{Formalization}
-A companion Lean~4 archive (\nolinkurl{field-weighted-multicounter-equivalence-lean4-v101.tar.gz}) formalizes Lemmas~\ref{lem:paths}, \ref{lem:silent}, \ref{lem:gram}, \ref{lem:factors}, \ref{lem:alternating}, \ref{lem:curve}, \ref{lem:modular}, \ref{lem:context}, \ref{lem:quotient}, and~\ref{lem:quadratic}, Theorem~\ref{thm:visible}, and the positive-characteristic witness bound of Proposition~\ref{prop:positive} given explicit series and coefficient inputs. Theorem~\ref{thm:counters} and the remaining results in the paper are not formalized in Lean~4 and rely on the proofs in this manuscript. Because the archive uses a flat layout containing its own \texttt{README.md} and \texttt{SCOPE.md}, extract it into a fresh subdirectory and run the bundled checks there:
-\begin{quote}\scriptsize\ttfamily
-mkdir -p lean4\\
-tar -xzf field-weighted-multicounter-equivalence-lean4-v101.tar.gz -C lean4\\
-(cd lean4 \&\& shasum -a 256 -c SHA256SUMS \&\& python3 -W error -IB audit.py)
-\end{quote}
+\bibitem{worrell}
+James Worrell.
+\newblock Revisiting the equivalence problem for finite multitape automata.
+\newblock \href{https://arxiv.org/abs/1303.6704}{arXiv:1303.6704}, 2013.
+\end{thebibliography}
 
 \section*{Acknowledgments}
 Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.

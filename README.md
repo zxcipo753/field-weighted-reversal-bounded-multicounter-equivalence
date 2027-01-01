@@ -1,39 +1,51 @@
 # Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata
 
 Qian Peng and Peiwei Wu  
-Version 1.0.1 · December 31, 2026
+Correspondence to [Qian Peng](mailto:qianpeng@student.unimelb.edu.au)  
+Version 1.1.0 · First released December 31, 2026 ([v1.0.1 DOI](https://doi.org/10.5281/zenodo.25851024) · [Zenodo concept DOI](https://doi.org/10.5281/zenodo.25851023))
 
 ## Manuscript
 
 `main.tex` contains the article, its appendices and the bibliography.
 Two machines are equivalent when they assign the same field element to
-each word. The counter theorem allows zero tests and silent transitions.
-It assumes a supplied reversal bound and finitely many successful paths
+each word. The counter theorem allows zero tests and silent transitions,
+assuming a supplied reversal bound and finitely many successful paths
 per word before cancellation.
 
-For rational weights and fixed numbers of counters and reversals, the
-paper gives a singly exponential witness bound and a deterministic
-polynomial-space algorithm. It also gives an explicit bound in positive
-characteristic and a weight-independent bound in characteristic zero.
-
-Sections 9 and 10 treat visibly pushdown automata with a common input
-partition, weighted linear grammars and one-turn pushdown automata with
-unmarked turns. The appendices examine word contexts and orders of
-formal power series. Equivalence of general unambiguous context-free
-grammars remains open.
+Version 1.1.0 (expanded January 1, 2027) develops the full complexity
+framework across twenty-seven numbered results. For fixed counter counts
+and reversal bounds, equivalence is in $\mathsf{PSPACE}$ over binary
+rationals, explicit number fields, explicit finite fields, and explicit
+finite extensions of $\mathbb{Q}(X)$ and $\mathbb{F}_p(X)$, with singly
+exponential witness bounds. The weighted $\mathsf{coRP}$ bounds apply in
+positive characteristic with fixed or unary $p$. Language equivalence and
+inclusion are in $\mathsf{coRP}$ under any fixed ambiguity bound. For a
+fixed number of explicitly supplied nonempty blocks, bounded-expression
+equivalence over explicit finite fields with fixed or unary $p$, and
+bounded-ambiguity language inclusion, are decidable in deterministic
+polynomial time. The Parikh-automata results assume fixed dimension,
+unary vector entries, an unambiguous final-constraint presentation and
+bounded accepting ambiguity. Binary reversal budgets yield
+$\mathsf{PSPACE}$-hardness. Separate finite-rank arguments treat visibly
+pushdown automata on a common alphabet, weighted linear grammars, and
+unmarked one-turn pushdown automata. Equivalence of general unambiguous
+context-free grammars remains open.
 
 ## Exact checks
 
-The companion program `verify.py` requires Python 3.8 or newer and uses
-only the standard library. From the directory containing the program, run
+The companion program `verify.py` uses only the Python standard library
+and performs 13 exact finite checks independent of Lean. Run:
 
 ```sh
-python3 -I -B -W error verify.py
+shasum -a 256 -c SHA256SUMS.txt
+python3 -I -B verify.py
 ```
 
-A successful run prints one line for each of 13 groups, ends with
-`PASS: all finite checks (13/13)` and exits with status zero. The program
-needs no input files or network connection. Keep Python assertions enabled.
+A successful run ends with `PASS: all finite checks (13/13)` and exits
+with status zero. Keep Python assertions enabled. The manifest
+`SHA256SUMS.txt` covers the six non-dot files (`CITATION.cff`, `LICENSE`,
+`README.md`, `main.pdf`, `main.tex`, `verify.py`); `.zenodo.json` and
+the external Lean 4 archive are verified separately.
 
 | Part of the paper | Checks |
 | --- | --- |
@@ -47,17 +59,36 @@ bounds and decision procedures are in the manuscript.
 
 ## Formalization in Lean 4
 
-The companion archive `field-weighted-multicounter-equivalence-lean4-v101.tar.gz` formalizes Lemmas 2, 3, 4, 5, 6, 14, 15, 19, 20, and 21, Theorem 16, and the positive-characteristic witness-length bound of Proposition 7 given explicit series and coefficient inputs. Theorem 1 and the remaining results remain proved in the manuscript.
+The accompanying Zenodo and GitHub Release archive
+`field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz`
+(replacing the earlier `v1.0.1` core-lemma archive) formalizes the
+twenty-seven numbered results of version 1.1.0 in Lean 4.35.0, including
+`Weighted.BitModel.counters` (Theorem 1), `Weighted.BitModel.parameters`
+(Corollary 20), and `BlockInput.equivalence` / `BlockInput.inclusion`
+(Corollary 18, accepting any listed finite-field basis over $\mathbb{F}_p$
+and its multiplication table via `Scalars`). Complexity bounds are proved
+in explicit bit-time and stack-space cost models (for fixed or unary $p$,
+internal unary and binary residue polynomial representations are
+polynomially equivalent). All formal proofs use only Lean's standard
+axioms (`propext`, `Classical.choice`, `Quot.sound`) and are independently
+verified with `leanchecker` and `nanoda_bin`.
 
-Because the archive uses a flat layout containing its own `README.md` and `SCOPE.md`, unpack it into a dedicated subdirectory to avoid overwriting files in this repository:
+Because the archive uses a flat top-level directory layout containing its
+own `README.md`, `SCOPE.md`, and `LICENSE`, unpack and verify it inside a
+dedicated subdirectory so it does not overwrite files in this repository:
 
 ```sh
-mkdir -p lean4 && tar -xzf field-weighted-multicounter-equivalence-lean4-v101.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS && python3 -W error -IB audit.py)
+mkdir -p lean4 && tar -xzf field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS && python3 -W error -IB audit.py && python3 -W error -IBO audit.py)
 ```
+
+## AI Disclosure
+
+Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 ## Citation and license
 
 `CITATION.cff` gives the citation metadata for this release. The manuscript
-and verification program are distributed under the Creative Commons
-Attribution 4.0 International license (CC BY 4.0). The full terms are in
-`LICENSE`.
+and root verification script (`verify.py`) are distributed under the
+Creative Commons Attribution 4.0 International license (CC BY 4.0); see
+`LICENSE`. The accompanying Lean 4 formalization archive is distributed
+under the MIT License included inside the archive.

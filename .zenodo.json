@@ -3,8 +3,10 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-31",
-  "version": "1.0.1",
+  "version": "1.1.0",
+  "access_right": "open",
   "license": "cc-by-4.0",
+  "language": "eng",
   "creators": [
     {
       "name": "Peng, Qian",
@@ -15,17 +17,32 @@
       "orcid": "0009-0008-3096-1669"
     }
   ],
-  "description": "Equivalence of one-way weighted multi-counter automata with a supplied reversal bound is decidable over every effective field of specified characteristic, provided each word has finitely many successful paths before cancellation. For binary rational weights and fixed numbers of counters and reversals, inequivalence has a singly exponential witness and equivalence lies in deterministic polynomial space, alongside explicit elementary bounds in positive characteristic and a weight-independent bound in characteristic zero. Separate finite-rank arguments yield singly exponential witness bounds over arbitrary fields for visibly pushdown automata on a common alphabet and for weighted linear grammars and unmarked one-turn pushdown automata. Includes self-contained LaTeX source, compiled PDF, and a standalone Python verification script. The companion Lean 4 archive formalizes Lemmas 2, 3, 4, 5, 6, 14, 15, 19, 20, and 21, Theorem 16, and the positive-characteristic witness-length bound of Proposition 7 given explicit series and coefficient inputs (Theorem 1 and the remaining results remain proved in the manuscript).",
+  "contributors": [
+    {
+      "name": "Peng, Qian",
+      "type": "ContactPerson",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "notes": "Qian Peng is the sole corresponding author (qianpeng@student.unimelb.edu.au).",
+  "description": "First released on 2026-12-31 (DOI: 10.5281/zenodo.25851024); version 1.1.0 (2027-01-01) adds the expanded complexity analysis (twenty-seven numbered results, including PSPACE and coRP algorithms, bounded expressions, Parikh automata, and rational function fields) and replaces the earlier v1.0.1 Lean archive with the accompanying Lean 4 formalization archive covering the twenty-seven numbered results.\n\nFor a fixed number of counters and a fixed reversal bound, equivalence of one-way multi-counter automata with binary rational, explicit number-field, or explicit finite-field weights lies in PSPACE, and finite-field equivalence lies in coRP when the characteristic is fixed or given in unary. The same holds for language equivalence and inclusion under any fixed ambiguity bound, with singly exponential shortest witnesses throughout, zero tests, silent transitions, and finitely many successful paths per word before cancellation. With any supplied reversal bound, equivalence is decidable over every effective field of specified characteristic, with elementary witness bounds independent of the weights; binary reversal budgets are PSPACE-hard over every field. Separate finite-rank arguments yield singly exponential witness bounds over arbitrary fields for visibly pushdown automata on a common alphabet and for weighted linear grammars and unmarked one-turn pushdown automata. Includes self-contained LaTeX source, compiled PDF, standalone Python verification script verify.py, and the accompanying Lean 4 formalization archive field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz.",
   "keywords": [
     "weighted automata",
     "reversal-bounded counter automata",
     "equivalence problem",
     "PSPACE",
+    "coRP",
     "visibly pushdown automata",
     "weighted linear grammars",
-    "one-turn pushdown automata"
+    "one-turn pushdown automata",
+    "Lean 4"
   ],
   "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25851024",
+      "scheme": "doi",
+      "relation": "isNewVersionOf"
+    },
     {
       "identifier": "https://github.com/zxcipo753/field-weighted-reversal-bounded-multicounter-equivalence",
       "scheme": "url",
