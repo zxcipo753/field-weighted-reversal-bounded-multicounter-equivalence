@@ -3019,20 +3019,25 @@ Corollary~\ref{cor:parameters}, and \texttt{BlockInput.equivalence} and
 \texttt{BlockInput.inclusion} for Corollary~\ref{cor:bounded}, which
 accept any listed finite-field basis over \(\F_p\) and its
 multiplication table via \texttt{Scalars}. The formal complexity
-statements are proved in explicit first-order bit-time and stack-space
-cost models (note that for fixed or unary characteristic \(p\), internal
-unary and binary residue representations of polynomials over \(\F_p\)
-are polynomially equivalent; the library does not separately formalize a
-universal Turing-machine simulation of its instruction sets). All
+statements for Theorem~\ref{thm:counters} and
+Corollary~\ref{cor:parameters} (items~1 and~20) are proved in explicit
+first-order bit-time and stack-space cost models (note that for fixed or
+unary characteristic \(p\), internal unary and binary residue
+representations of polynomials over \(\F_p\) are polynomially
+equivalent; the library does not separately formalize a universal
+Turing-machine simulation of its instruction sets), and
+Theorem~\ref{thm:linear} (item~23) is formalized for jointly normalized
+weighted linear grammars and normalized unmarked one-turn pushdown
+automata (the preliminary normalization to the shared format is external
+to the exported comparison bound). All
 formal proofs depend only on Lean's standard axioms (\texttt{propext},
 \texttt{Classical.choice}, \texttt{Quot.sound}) and are independently
 verified by \texttt{leanchecker} and \nolinkurl{nanoda_bin}. The
 companion script \texttt{verify.py} (13 exact finite checks) is
 independent of Lean. Because the Lean archive uses a flat top-level
 layout, it should be unpacked into a dedicated subdirectory (such as
-\texttt{lean4/}) and checked offline with \texttt{python3 -IB audit.py}
-and \texttt{python3 -IBO audit.py} as documented in the repository
-\texttt{README.md}.
+\texttt{lean4/}) and checked offline using \texttt{audit.py} as
+documented in the repository \texttt{README.md}.
 \par}
 
 \begin{thebibliography}{99}

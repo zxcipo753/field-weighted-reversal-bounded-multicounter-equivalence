@@ -61,21 +61,28 @@ bounds and decision procedures are in the manuscript.
 
 The accompanying Zenodo and GitHub Release archive
 `field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz`
-(replacing the earlier `v1.0.1` core-lemma archive) formalizes the
+(SHA-256: `81d1d095bdb9d57acd5c99ba2da9ed57d7bffb8cf304a6496ed3bcc8685cb9f0`,
+replacing the earlier `v1.0.1` core-lemma archive) formalizes the
 twenty-seven numbered results of version 1.1.0 in Lean 4.35.0, including
 `Weighted.BitModel.counters` (Theorem 1), `Weighted.BitModel.parameters`
 (Corollary 20), and `BlockInput.equivalence` / `BlockInput.inclusion`
 (Corollary 18, accepting any listed finite-field basis over $\mathbb{F}_p$
-and its multiplication table via `Scalars`). Complexity bounds are proved
-in explicit bit-time and stack-space cost models (for fixed or unary $p$,
+and its multiplication table via `Scalars`). Complexity bounds for
+items 1 and 20 (Theorem 1 and Corollary 20) are proved in explicit
+first-order bit-time and stack-space cost models (for fixed or unary $p$,
 internal unary and binary residue polynomial representations are
-polynomially equivalent). All formal proofs use only Lean's standard
-axioms (`propext`, `Classical.choice`, `Quot.sound`) and are independently
+polynomially equivalent; universal Turing-machine simulation of the
+instruction sets is external), and item 23 (Theorem 23) is formalized
+for jointly normalized weighted linear grammars and normalized unmarked
+one-turn pushdown automata (preliminary normalization to the shared
+format is external). All formal proofs use only Lean's standard axioms
+(`propext`, `Classical.choice`, `Quot.sound`) and are independently
 verified with `leanchecker` and `nanoda_bin`.
 
 Because the archive uses a flat top-level directory layout containing its
 own `README.md`, `SCOPE.md`, and `LICENSE`, unpack and verify it inside a
-dedicated subdirectory so it does not overwrite files in this repository:
+dedicated subdirectory of this release directory (so `audit.py` also
+verifies the adjacent `../main.tex` and `../verify.py` digests):
 
 ```sh
 mkdir -p lean4 && tar -xzf field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz -C lean4 && (cd lean4 && shasum -a 256 -c SHA256SUMS && python3 -W error -IB audit.py && python3 -W error -IBO audit.py)
@@ -88,7 +95,7 @@ Qian Peng and Peiwei Wu conceived the research program, shaped the theoretical f
 ## Citation and license
 
 `CITATION.cff` gives the citation metadata for this release. The manuscript
-and root verification script (`verify.py`) are distributed under the
-Creative Commons Attribution 4.0 International license (CC BY 4.0); see
-`LICENSE`. The accompanying Lean 4 formalization archive is distributed
-under the MIT License included inside the archive.
+(`main.tex` and `main.pdf`) is licensed under the Creative Commons
+Attribution 4.0 International license (CC BY 4.0), and the verification
+script (`verify.py`) and accompanying Lean 4 formalization archive are
+distributed under the MIT License (see `LICENSE`).
