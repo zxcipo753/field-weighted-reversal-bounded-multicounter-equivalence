@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-31",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "access_right": "open",
   "license": "cc-by-4.0",
   "language": "eng",
@@ -25,17 +25,17 @@
     }
   ],
   "notes": "Qian Peng is the sole corresponding author (qianpeng@student.unimelb.edu.au).",
-  "description": "First released on 2026-12-31 (DOI: 10.5281/zenodo.25851024); version 1.1.0 (2027-01-01) adds the expanded complexity analysis (twenty-seven numbered results, including PSPACE and coRP algorithms, bounded expressions, Parikh automata, and rational function fields) and replaces the earlier v1.0.1 Lean archive with the accompanying Lean 4 formalization archive covering the twenty-seven numbered results.\n\nFor a fixed number of counters and a fixed reversal bound, equivalence of one-way multi-counter automata with binary rational, explicit number-field, or explicit finite-field weights lies in PSPACE, and finite-field equivalence lies in coRP when the characteristic is fixed or given in unary. The same holds for language equivalence and inclusion under any fixed ambiguity bound, with singly exponential shortest witnesses throughout, zero tests, silent transitions, and finitely many successful paths per word before cancellation. With any supplied reversal bound, equivalence is decidable over every effective field of specified characteristic, with elementary witness bounds independent of the weights; binary reversal budgets are PSPACE-hard over every field. Separate finite-rank arguments yield singly exponential witness bounds over arbitrary fields for visibly pushdown automata on a common alphabet and for weighted linear grammars and unmarked one-turn pushdown automata. Includes self-contained LaTeX source, compiled PDF, standalone Python verification script verify.py, and the accompanying Lean 4 formalization archive field-weighted-reversal-bounded-multicounter-equivalence-lean4.tar.gz.",
+  "description": "First released on 2026-12-31 as Zenodo version 1.0.1 (DOI: 10.5281/zenodo.25851024). Version 1.1.0, released on GitHub on 2027-01-01, extended the complexity analysis to bounded expressions, Parikh automata, and rational function fields together with an updated Lean 4 formalization archive covering the numbered results of the manuscript. Version 1.1.1 (2027-01-02) is the first Zenodo release to incorporate those extensions and clarifies the proofs and input assumptions without changing the mathematical statements.\n\nTwo one-way multi-counter automata are equivalent if they assign the same weight to every word. We allow zero tests and silent moves and assume finitely many successful paths per word before cancellation. With a supplied reversal bound, equivalence is decidable over every effective field of specified characteristic. The elementary witness bound is independent of the weights.\n\nFor a fixed number of counters and a fixed reversal bound, equivalence lies in PSPACE over binary rationals, explicit number fields and explicit finite fields. A shortest witness has at most singly exponential length. These bounds extend to explicit finite extensions of rational function fields over the rationals or a prime field. In positive characteristic the weighted tests run in coRP when the prime is fixed or given in unary. For any fixed ambiguity bound, language equivalence and inclusion also lie in coRP.\n\nOn products of a fixed number of starred words the small-prime finite-field test and the bounded-ambiguity inclusion test are deterministic and polynomial in the input size. The language results extend to fixed-dimensional Parikh automata with unary vectors, bounded accepting ambiguity and an unambiguous presentation of the final constraint. With a binary reversal budget, equivalence is PSPACE-hard even for deterministic real-time unary two-counter machines. Separate arguments give singly exponential witness bounds over arbitrary fields for visibly pushdown automata on a common alphabet, weighted linear grammars and unmarked one-turn pushdown automata.",
   "keywords": [
     "weighted automata",
     "reversal-bounded counter automata",
     "equivalence problem",
     "PSPACE",
     "coRP",
+    "Parikh automata",
     "visibly pushdown automata",
     "weighted linear grammars",
-    "one-turn pushdown automata",
-    "Lean 4"
+    "one-turn pushdown automata"
   ],
   "related_identifiers": [
     {

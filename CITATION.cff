@@ -15,14 +15,15 @@ contact:
     family-names: "Peng"
     email: "qianpeng@student.unimelb.edu.au"
     orcid: "https://orcid.org/0009-0009-2486-2485"
-version: "1.1.0"
-date-released: "2026-12-31"
+version: "1.1.1"
+date-released: "2027-01-02"
 doi: "10.5281/zenodo.25851023"
 repository-code: "https://github.com/zxcipo753/field-weighted-reversal-bounded-multicounter-equivalence"
 url: "https://github.com/zxcipo753/field-weighted-reversal-bounded-multicounter-equivalence"
-license: MIT
+license: "MIT"
 preferred-citation:
-  type: article
+  type: unpublished
+  status: preprint
   title: "Equivalence of Field-Weighted Reversal-Bounded Multi-Counter Automata"
   authors:
     - given-names: "Qian"
@@ -32,7 +33,9 @@ preferred-citation:
     - given-names: "Peiwei"
       family-names: "Wu"
       orcid: "https://orcid.org/0009-0008-3096-1669"
+  date-released: "2026-12-31"
   year: 2026
   month: 12
+  license: "CC-BY-4.0"
   doi: "10.5281/zenodo.25851023"
-  url: "https://doi.org/10.5281/zenodo.25851023"
+  url: "https://github.com/zxcipo753/field-weighted-reversal-bounded-multicounter-equivalence/blob/v1.1.1/main.tex"
